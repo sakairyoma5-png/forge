@@ -15,6 +15,12 @@ const TYPE_ICONS: Record<string, any> = {
   program: Layers,
 };
 
+const TYPE_LABELS: Record<string, string> = {
+  internship: "インターンシップ",
+  course: "コース",
+  program: "プログラム",
+};
+
 export default function Recommendations() {
   const sessionId = getSessionId();
 
@@ -26,9 +32,9 @@ export default function Recommendations() {
     <div className="p-6">
       <div className="max-w-4xl mx-auto">
         <div className="mb-8">
-          <h1 className="font-serif text-2xl font-bold" data-testid="text-page-title">Your Recommendations</h1>
+          <h1 className="font-serif text-2xl font-bold" data-testid="text-page-title">あなたへのおすすめ</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Opportunities matched to your interests based on stories you've explored
+            あなたが探索した物語に基づいて、興味にマッチする機会を提案します
           </p>
         </div>
 
@@ -41,13 +47,13 @@ export default function Recommendations() {
         ) : !offerings || offerings.length === 0 ? (
           <Card className="p-12 text-center" data-testid="card-empty-state">
             <Compass className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-            <h3 className="font-semibold text-lg mb-2">No Recommendations Yet</h3>
+            <h3 className="font-semibold text-lg mb-2">おすすめはまだありません</h3>
             <p className="text-muted-foreground mb-6 max-w-md mx-auto">
-              Explore movies and stories, then use the AI analysis feature. We'll match you with career opportunities based on your interests.
+              映画や物語を探索し、AI分析機能を使ってみてください。あなたの興味に基づいてキャリア機会をマッチングします。
             </p>
             <Link href="/explore">
               <Button data-testid="button-start-exploring">
-                Start Exploring
+                探索をはじめる
               </Button>
             </Link>
           </Card>
@@ -73,8 +79,8 @@ export default function Recommendations() {
                             <h3 className="font-semibold" data-testid={`text-offering-title-${offering.id}`}>{offering.title}</h3>
                             <p className="text-sm text-muted-foreground" data-testid={`text-company-name-${offering.id}`}>{offering.companyName}</p>
                           </div>
-                          <Badge variant="outline" className="capitalize text-xs flex-shrink-0">
-                            {offering.offeringType}
+                          <Badge variant="outline" className="text-xs flex-shrink-0">
+                            {TYPE_LABELS[offering.offeringType] || offering.offeringType}
                           </Badge>
                         </div>
                         <p className="text-sm text-muted-foreground mt-2 line-clamp-2" data-testid={`text-offering-desc-${offering.id}`}>{offering.description}</p>
@@ -85,7 +91,7 @@ export default function Recommendations() {
                             </span>
                           )}
                           {offering.isRemote && (
-                            <Badge variant="secondary" className="text-xs">Remote</Badge>
+                            <Badge variant="secondary" className="text-xs">リモート可</Badge>
                           )}
                           {offering.careerFields?.map((f) => (
                             <Badge key={f} variant="outline" className="text-xs capitalize">{f}</Badge>
@@ -94,7 +100,7 @@ export default function Recommendations() {
                         {offering.applicationUrl && (
                           <a href={offering.applicationUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block">
                             <Button variant="outline" size="sm" data-testid={`button-apply-${offering.id}`}>
-                              Apply <ExternalLink className="w-3 h-3 ml-1" />
+                              応募する <ExternalLink className="w-3 h-3 ml-1" />
                             </Button>
                           </a>
                         )}

@@ -5,10 +5,11 @@ Forge is a career discovery platform that bridges stories (movies, real people, 
 
 ## Recent Changes
 - 2026-02-18: Initial build complete with all core features
+- 2026-02-18: UI fully localized to Japanese (国内向け)
 - Sidebar navigation added for multi-page layout
 - TMDb API integration for real movie data
 - OpenAI integration for AI career analysis
-- Company registration portal with subscription plans ($49/mo, $399/yr)
+- Company registration portal with subscription plans (¥4,900/月, ¥39,900/年)
 
 ## User Preferences
 - Project name: "Forge"
@@ -16,6 +17,7 @@ Forge is a career discovery platform that bridges stories (movies, real people, 
 - TMDb API free tier (non-commercial use)
 - Companies self-register with monthly/annual subscriptions
 - Internal interest scoring hidden from users
+- UI language: Japanese (国内向け)
 
 ## Project Architecture
 

@@ -17,19 +17,19 @@ import { useToast } from "@/hooks/use-toast";
 import { Building2, Check, Loader2 } from "lucide-react";
 
 const formSchema = z.object({
-  companyName: z.string().min(2, "Company name is required"),
-  companyEmail: z.string().email("Valid email required"),
-  companyWebsite: z.string().url("Valid URL required").optional().or(z.literal("")),
+  companyName: z.string().min(2, "企業名は必須です"),
+  companyEmail: z.string().email("有効なメールアドレスを入力してください"),
+  companyWebsite: z.string().url("有効なURLを入力してください").optional().or(z.literal("")),
   companyLogo: z.string().optional().or(z.literal("")),
-  offeringType: z.string().min(1, "Select a type"),
-  title: z.string().min(3, "Title must be at least 3 characters"),
-  description: z.string().min(20, "Description must be at least 20 characters"),
+  offeringType: z.string().min(1, "種別を選択してください"),
+  title: z.string().min(3, "タイトルは3文字以上で入力してください"),
+  description: z.string().min(20, "説明は20文字以上で入力してください"),
   location: z.string().optional().or(z.literal("")),
   isRemote: z.boolean().default(false),
-  careerFields: z.array(z.string()).min(1, "Select at least one career field"),
+  careerFields: z.array(z.string()).min(1, "少なくとも1つのキャリア分野を選択してください"),
   requirements: z.string().optional().or(z.literal("")),
-  applicationUrl: z.string().url("Valid URL required").optional().or(z.literal("")),
-  subscriptionTier: z.string().min(1, "Select a subscription plan"),
+  applicationUrl: z.string().url("有効なURLを入力してください").optional().or(z.literal("")),
+  subscriptionTier: z.string().min(1, "プランを選択してください"),
   expiresAt: z.string().optional().or(z.literal("")),
 });
 
@@ -39,6 +39,21 @@ const CAREER_FIELDS = [
   "tech", "finance", "startup", "creative", "leadership", "social",
   "engineering", "healthcare", "law", "education", "media", "consulting"
 ];
+
+const CAREER_FIELD_LABELS: Record<string, string> = {
+  tech: "テクノロジー",
+  finance: "ファイナンス",
+  startup: "スタートアップ",
+  creative: "クリエイティブ",
+  leadership: "リーダーシップ",
+  social: "ソーシャル",
+  engineering: "エンジニアリング",
+  healthcare: "ヘルスケア",
+  law: "法律",
+  education: "教育",
+  media: "メディア",
+  consulting: "コンサルティング",
+};
 
 export default function CompanyRegister() {
   const [, navigate] = useLocation();
@@ -80,11 +95,11 @@ export default function CompanyRegister() {
       return res.json();
     },
     onSuccess: () => {
-      toast({ title: "Success", description: "Your offering has been registered." });
+      toast({ title: "登録完了", description: "企業情報が登録されました。" });
       navigate("/");
     },
     onError: (err: Error) => {
-      toast({ title: "Error", description: err.message, variant: "destructive" });
+      toast({ title: "エラー", description: err.message, variant: "destructive" });
     },
   });
 
@@ -100,14 +115,14 @@ export default function CompanyRegister() {
     <div className="p-6">
       <div className="max-w-3xl mx-auto">
         <div className="mb-8">
-          <h1 className="font-serif text-2xl font-bold" data-testid="text-page-title">Register Your Opportunity</h1>
-          <p className="text-sm text-muted-foreground mt-1">List internships, courses, or programs for career seekers</p>
+          <h1 className="font-serif text-2xl font-bold" data-testid="text-page-title">企業の機会を登録する</h1>
+          <p className="text-sm text-muted-foreground mt-1">インターンシップ、コース、プログラムをキャリア探索者に公開しましょう</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
           {[
-            { tier: "monthly", price: "$49", period: "/month", features: ["Standard listing", "AI-matched recommendations", "Analytics dashboard"] },
-            { tier: "annual", price: "$399", period: "/year", features: ["Priority listing", "AI-matched recommendations", "Advanced analytics", "Featured placement", "Save 32%"] },
+            { tier: "monthly", name: "月額プラン", price: "¥4,900", period: "/月", features: ["スタンダード掲載", "AIマッチング推薦", "分析ダッシュボード"] },
+            { tier: "annual", name: "年額プラン", price: "¥39,900", period: "/年", features: ["優先掲載", "AIマッチング推薦", "高度な分析", "注目枠への掲載", "32%お得"] },
           ].map((plan) => (
             <Card
               key={plan.tier}
@@ -115,7 +130,7 @@ export default function CompanyRegister() {
               onClick={() => form.setValue("subscriptionTier", plan.tier, { shouldValidate: true })}
               data-testid={`card-plan-${plan.tier}`}
             >
-              <h3 className="font-semibold capitalize mb-1" data-testid={`text-plan-name-${plan.tier}`}>{plan.tier}</h3>
+              <h3 className="font-semibold mb-1" data-testid={`text-plan-name-${plan.tier}`}>{plan.name}</h3>
               <div className="mb-3">
                 <span className="text-2xl font-bold" data-testid={`text-plan-price-${plan.tier}`}>{plan.price}</span>
                 <span className="text-sm text-muted-foreground">{plan.period}</span>
@@ -133,7 +148,7 @@ export default function CompanyRegister() {
           <Card className="p-5 flex flex-col justify-center text-center">
             <Building2 className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
             <p className="text-sm text-muted-foreground">
-              AI recommends your offerings to users whose interests align with your career fields
+              AIがあなたの機会を、興味がマッチするユーザーにおすすめします
             </p>
           </Card>
         </div>
@@ -144,14 +159,14 @@ export default function CompanyRegister() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField control={form.control} name="companyName" render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Company Name</FormLabel>
+                    <FormLabel>企業名</FormLabel>
                     <FormControl><Input {...field} data-testid="input-company-name" /></FormControl>
                     <FormMessage />
                   </FormItem>
                 )} />
                 <FormField control={form.control} name="companyEmail" render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email</FormLabel>
+                    <FormLabel>メールアドレス</FormLabel>
                     <FormControl><Input type="email" {...field} data-testid="input-company-email" /></FormControl>
                     <FormMessage />
                   </FormItem>
@@ -161,24 +176,24 @@ export default function CompanyRegister() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField control={form.control} name="companyWebsite" render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Website (optional)</FormLabel>
+                    <FormLabel>ウェブサイト（任意）</FormLabel>
                     <FormControl><Input {...field} placeholder="https://" data-testid="input-company-website" /></FormControl>
                     <FormMessage />
                   </FormItem>
                 )} />
                 <FormField control={form.control} name="offeringType" render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Offering Type</FormLabel>
+                    <FormLabel>種別</FormLabel>
                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                       <FormControl>
                         <SelectTrigger data-testid="select-offering-type">
-                          <SelectValue placeholder="Select type" />
+                          <SelectValue placeholder="種別を選択" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="internship">Internship</SelectItem>
-                        <SelectItem value="course">Course</SelectItem>
-                        <SelectItem value="program">Program</SelectItem>
+                        <SelectItem value="internship">インターンシップ</SelectItem>
+                        <SelectItem value="course">コース</SelectItem>
+                        <SelectItem value="program">プログラム</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -188,16 +203,16 @@ export default function CompanyRegister() {
 
               <FormField control={form.control} name="title" render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Offering Title</FormLabel>
-                  <FormControl><Input {...field} placeholder="e.g., Software Engineering Internship" data-testid="input-title" /></FormControl>
+                  <FormLabel>タイトル</FormLabel>
+                  <FormControl><Input {...field} placeholder="例: ソフトウェアエンジニアインターン" data-testid="input-title" /></FormControl>
                   <FormMessage />
                 </FormItem>
               )} />
 
               <FormField control={form.control} name="description" render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description</FormLabel>
-                  <FormControl><Textarea {...field} rows={4} placeholder="Describe the opportunity..." data-testid="input-description" /></FormControl>
+                  <FormLabel>説明</FormLabel>
+                  <FormControl><Textarea {...field} rows={4} placeholder="機会の詳細を入力してください..." data-testid="input-description" /></FormControl>
                   <FormMessage />
                 </FormItem>
               )} />
@@ -205,8 +220,8 @@ export default function CompanyRegister() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField control={form.control} name="location" render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Location (optional)</FormLabel>
-                    <FormControl><Input {...field} placeholder="City, Country" data-testid="input-location" /></FormControl>
+                    <FormLabel>勤務地（任意）</FormLabel>
+                    <FormControl><Input {...field} placeholder="都市名、国名" data-testid="input-location" /></FormControl>
                     <FormMessage />
                   </FormItem>
                 )} />
@@ -215,24 +230,24 @@ export default function CompanyRegister() {
                     <FormControl>
                       <Switch checked={field.value} onCheckedChange={field.onChange} data-testid="switch-remote" />
                     </FormControl>
-                    <FormLabel className="!mt-0">Remote friendly</FormLabel>
+                    <FormLabel className="!mt-0">リモートワーク対応</FormLabel>
                   </FormItem>
                 )} />
               </div>
 
               <FormField control={form.control} name="careerFields" render={() => (
                 <FormItem>
-                  <FormLabel>Career Fields</FormLabel>
+                  <FormLabel>キャリア分野</FormLabel>
                   <div className="flex flex-wrap gap-2">
                     {CAREER_FIELDS.map((field) => (
                       <Badge
                         key={field}
                         variant={selectedFields.includes(field) ? "default" : "outline"}
-                        className="cursor-pointer capitalize toggle-elevate"
+                        className="cursor-pointer toggle-elevate"
                         onClick={() => toggleField(field)}
                         data-testid={`badge-field-${field}`}
                       >
-                        {field}
+                        {CAREER_FIELD_LABELS[field] || field}
                       </Badge>
                     ))}
                   </div>
@@ -242,7 +257,7 @@ export default function CompanyRegister() {
 
               <FormField control={form.control} name="applicationUrl" render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Application URL (optional)</FormLabel>
+                  <FormLabel>応募URL（任意）</FormLabel>
                   <FormControl><Input {...field} placeholder="https://..." data-testid="input-application-url" /></FormControl>
                   <FormMessage />
                 </FormItem>
@@ -250,8 +265,8 @@ export default function CompanyRegister() {
 
               <FormField control={form.control} name="requirements" render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Requirements (optional)</FormLabel>
-                  <FormControl><Textarea {...field} rows={3} placeholder="Skills, qualifications..." data-testid="input-requirements" /></FormControl>
+                  <FormLabel>応募要件（任意）</FormLabel>
+                  <FormControl><Textarea {...field} rows={3} placeholder="必要なスキル、資格など..." data-testid="input-requirements" /></FormControl>
                   <FormMessage />
                 </FormItem>
               )} />
@@ -264,9 +279,9 @@ export default function CompanyRegister() {
 
               <Button type="submit" disabled={mutation.isPending} className="w-full" data-testid="button-submit">
                 {mutation.isPending ? (
-                  <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Registering...</>
+                  <><Loader2 className="w-4 h-4 mr-2 animate-spin" />登録中...</>
                 ) : (
-                  "Register Offering"
+                  "登録する"
                 )}
               </Button>
             </form>

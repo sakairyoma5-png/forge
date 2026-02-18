@@ -16,14 +16,14 @@ import { Button } from "@/components/ui/button";
 import { Compass, Film, Building2, Sparkles, Calendar, Sun, Moon, Home } from "lucide-react";
 
 const navItems = [
-  { title: "Home", url: "/", icon: Home },
-  { title: "Explore", url: "/explore", icon: Film },
-  { title: "Recommendations", url: "/recommendations", icon: Sparkles },
-  { title: "90-Day Guide", url: "/guide", icon: Calendar },
+  { title: "ホーム", url: "/", icon: Home },
+  { title: "探索する", url: "/explore", icon: Film },
+  { title: "おすすめ", url: "/recommendations", icon: Sparkles },
+  { title: "90日ガイド", url: "/guide", icon: Calendar },
 ];
 
 const companyItems = [
-  { title: "Register Offering", url: "/company/register", icon: Building2 },
+  { title: "企業登録", url: "/company/register", icon: Building2 },
 ];
 
 export function AppSidebar() {
@@ -42,7 +42,7 @@ export function AppSidebar() {
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Discover</SidebarGroupLabel>
+          <SidebarGroupLabel>発見する</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {navItems.map((item) => (
@@ -50,7 +50,7 @@ export function AppSidebar() {
                   <SidebarMenuButton
                     asChild
                     isActive={location === item.url}
-                    data-testid={`link-nav-${item.title.toLowerCase().replace(/\s+/g, '-')}`}
+                    data-testid={`link-nav-${item.url.replace(/\//g, '') || 'home'}`}
                   >
                     <Link href={item.url}>
                       <item.icon className="w-4 h-4" />
@@ -63,7 +63,7 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
         <SidebarGroup>
-          <SidebarGroupLabel>Companies</SidebarGroupLabel>
+          <SidebarGroupLabel>企業向け</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {companyItems.map((item) => (
@@ -71,7 +71,7 @@ export function AppSidebar() {
                   <SidebarMenuButton
                     asChild
                     isActive={location === item.url}
-                    data-testid={`link-nav-${item.title.toLowerCase().replace(/\s+/g, '-')}`}
+                    data-testid={`link-nav-company-register`}
                   >
                     <Link href={item.url}>
                       <item.icon className="w-4 h-4" />
