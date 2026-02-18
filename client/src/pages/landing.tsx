@@ -47,20 +47,20 @@ export default function Landing() {
               Forge
             </h1>
             <p className="text-lg md:text-xl text-gray-300 mb-8 leading-relaxed">
-              Discover your next career path through the stories that inspire you.
-              Movies, books, and real people — AI connects your interests to real opportunities.
+              あなたの心を動かす物語から、次のキャリアを見つけよう。
+              映画、書籍、実在の人物 ── AIがあなたの興味と実際の機会をつなぎます。
             </p>
             <div className="flex flex-wrap gap-3">
               <Link href="/explore">
                 <Button size="lg" data-testid="button-explore">
                   <Compass className="w-4 h-4 mr-2" />
-                  Start Exploring
+                  探索をはじめる
                 </Button>
               </Link>
               <Link href="/company/register">
                 <Button size="lg" variant="outline" className="text-white backdrop-blur-sm bg-white/10 border-white/20" data-testid="button-company-register">
                   <Building2 className="w-4 h-4 mr-2" />
-                  List Your Opportunity
+                  企業として登録する
                 </Button>
               </Link>
             </div>
@@ -75,17 +75,17 @@ export default function Landing() {
           viewport={{ once: true }}
           className="text-center mb-12"
         >
-          <h2 className="font-serif text-3xl md:text-4xl font-bold mb-4">How Forge Works</h2>
+          <h2 className="font-serif text-3xl md:text-4xl font-bold mb-4">Forgeの仕組み</h2>
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            Your interests reveal your potential. We use AI to connect what inspires you to where you belong.
+            あなたの興味が、あなたの可能性を教えてくれる。AIがインスピレーションと居場所をつなぎます。
           </p>
         </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-20">
           {[
-            { icon: Film, title: "Explore Stories", desc: "Browse movies, books, and real-life stories that resonate with you." },
-            { icon: Sparkles, title: "AI Analysis", desc: "Our AI reads your interests and maps them to career fields and industries." },
-            { icon: TrendingUp, title: "Discover Paths", desc: "Get matched with internships, courses, and programs tailored to your profile." },
+            { icon: Film, title: "物語を探索する", desc: "心に響く映画、書籍、実話を自由にブラウズしましょう。" },
+            { icon: Sparkles, title: "AIが分析する", desc: "AIがあなたの興味を読み取り、キャリア分野や業界にマッピングします。" },
+            { icon: TrendingUp, title: "道を発見する", desc: "あなたのプロフィールに合ったインターンシップ、コース、プログラムが見つかります。" },
           ].map((item, i) => (
             <motion.div
               key={i}
@@ -109,12 +109,12 @@ export default function Landing() {
           <div className="mb-20">
             <div className="flex items-center justify-between gap-4 mb-8 flex-wrap">
               <div>
-                <h2 className="font-serif text-3xl font-bold mb-2">Trending Now</h2>
-                <p className="text-muted-foreground">Discover career insights from this week's most popular stories</p>
+                <h2 className="font-serif text-3xl font-bold mb-2">今週のトレンド</h2>
+                <p className="text-muted-foreground">今週の人気作品からキャリアのヒントを発見しよう</p>
               </div>
               <Link href="/explore">
                 <Button variant="outline" data-testid="button-view-all">
-                  View All <ArrowRight className="w-4 h-4 ml-2" />
+                  すべて見る <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
               </Link>
             </div>
@@ -162,14 +162,14 @@ export default function Landing() {
         >
           <Card className="p-8 md:p-12 text-center">
             <Building2 className="w-10 h-10 text-primary mx-auto mb-4" />
-            <h2 className="font-serif text-2xl md:text-3xl font-bold mb-3">For Companies</h2>
+            <h2 className="font-serif text-2xl md:text-3xl font-bold mb-3">企業の方へ</h2>
             <p className="text-muted-foreground max-w-xl mx-auto mb-6">
-              Register your internships, courses, and programs. Our AI recommends them to users whose interests match your offerings.
+              インターンシップ、コース、プログラムを登録しましょう。AIがあなたの提供する機会を、興味がマッチするユーザーにおすすめします。
             </p>
             <div className="flex flex-wrap justify-center gap-3">
               <Link href="/company/register">
                 <Button data-testid="button-register-company">
-                  Register Your Company
+                  企業登録はこちら
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
               </Link>
@@ -180,10 +180,10 @@ export default function Landing() {
 
       <footer className="border-t py-8">
         <div className="max-w-7xl mx-auto px-6 flex flex-wrap items-center justify-between gap-4">
-          <p className="text-sm text-muted-foreground">Forge - Career Discovery Through Stories</p>
+          <p className="text-sm text-muted-foreground">Forge - 物語からキャリアを発見</p>
           <div className="flex gap-4">
-            <Link href="/explore" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Explore</Link>
-            <Link href="/company/register" className="text-sm text-muted-foreground hover:text-foreground transition-colors">For Companies</Link>
+            <Link href="/explore" className="text-sm text-muted-foreground hover:text-foreground transition-colors">探索する</Link>
+            <Link href="/company/register" className="text-sm text-muted-foreground hover:text-foreground transition-colors">企業の方へ</Link>
           </div>
         </div>
       </footer>

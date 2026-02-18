@@ -20,7 +20,7 @@ export default function Explore() {
     queryKey: ["/api/tmdb/search", activeSearch],
     queryFn: async () => {
       const res = await fetch(`/api/tmdb/search?q=${encodeURIComponent(activeSearch)}`);
-      if (!res.ok) throw new Error("Search failed");
+      if (!res.ok) throw new Error("検索に失敗しました");
       return res.json();
     },
     enabled: !!activeSearch,
@@ -42,9 +42,9 @@ export default function Explore() {
       <div className="max-w-6xl mx-auto">
         <div className="flex items-center gap-4 mb-8 flex-wrap">
           <div className="flex-1 min-w-0">
-            <h1 className="font-serif text-2xl font-bold" data-testid="text-page-title">Explore Stories</h1>
+            <h1 className="font-serif text-2xl font-bold" data-testid="text-page-title">物語を探索する</h1>
             <p className="text-sm text-muted-foreground mt-1">
-              Click on any movie to discover career paths connected to its themes
+              気になる映画をクリックして、そのテーマに関連するキャリアパスを発見しましょう
             </p>
           </div>
           <form onSubmit={handleSearch} className="flex gap-2 w-full sm:w-auto">
@@ -52,20 +52,20 @@ export default function Explore() {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
                 type="search"
-                placeholder="Search movies..."
+                placeholder="映画を検索..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-10"
                 data-testid="input-search"
               />
             </div>
-            <Button type="submit" data-testid="button-search">Search</Button>
+            <Button type="submit" data-testid="button-search">検索</Button>
           </form>
         </div>
 
         <div className="mb-4">
           <h2 className="text-lg font-semibold" data-testid="text-section-title">
-            {activeSearch ? `Results for "${activeSearch}"` : "Trending This Week"}
+            {activeSearch ? `「${activeSearch}」の検索結果` : "今週のトレンド"}
           </h2>
         </div>
 
@@ -82,7 +82,7 @@ export default function Explore() {
         ) : movies.length === 0 ? (
           <div className="text-center py-20" data-testid="text-no-results">
             <Film className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-            <p className="text-muted-foreground">No results found. Try a different search.</p>
+            <p className="text-muted-foreground">結果が見つかりませんでした。別のキーワードで検索してみてください。</p>
           </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">

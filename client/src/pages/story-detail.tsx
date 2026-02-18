@@ -61,7 +61,7 @@ export default function StoryDetail() {
   if (!movie) return null;
 
   const year = movie.release_date?.split("-")[0];
-  const runtime = movie.runtime ? `${Math.floor(movie.runtime / 60)}h ${movie.runtime % 60}m` : null;
+  const runtime = movie.runtime ? `${Math.floor(movie.runtime / 60)}時間${movie.runtime % 60}分` : null;
   const director = movie.credits?.crew?.find((c: any) => c.job === "Director");
 
   return (
@@ -113,7 +113,7 @@ export default function StoryDetail() {
                     {movie.vote_average.toFixed(1)}
                   </span>
                 )}
-                {director && <span data-testid="text-director">Dir. {director.name}</span>}
+                {director && <span data-testid="text-director">監督: {director.name}</span>}
               </div>
               <div className="flex flex-wrap gap-1.5 mt-3">
                 {movie.genres?.map((g: any) => (
@@ -131,7 +131,7 @@ export default function StoryDetail() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="md:col-span-2 space-y-6">
             <div>
-              <h2 className="font-semibold text-lg mb-3">Overview</h2>
+              <h2 className="font-semibold text-lg mb-3">あらすじ</h2>
               <p className="text-muted-foreground leading-relaxed" data-testid="text-overview">{movie.overview}</p>
             </div>
 
@@ -143,7 +143,7 @@ export default function StoryDetail() {
                 <Card className="p-6" data-testid="card-career-insights">
                   <div className="flex items-center gap-2 mb-4">
                     <Sparkles className="w-5 h-5 text-primary" />
-                    <h2 className="font-semibold text-lg">Career Insights</h2>
+                    <h2 className="font-semibold text-lg">キャリアインサイト</h2>
                   </div>
                   <p className="text-muted-foreground leading-relaxed whitespace-pre-line mb-4" data-testid="text-analysis">
                     {analysis.analysis}
@@ -160,20 +160,20 @@ export default function StoryDetail() {
             ) : (
               <Card className="p-6 text-center" data-testid="card-analyze-cta">
                 <Sparkles className="w-8 h-8 text-primary mx-auto mb-3" />
-                <h3 className="font-semibold mb-2">Discover Career Connections</h3>
+                <h3 className="font-semibold mb-2">キャリアとのつながりを発見</h3>
                 <p className="text-sm text-muted-foreground mb-4">
-                  Let AI analyze this movie's themes and reveal related career paths, industries, and skills.
+                  AIがこの映画のテーマを分析し、関連するキャリアパス、業界、スキルを明らかにします。
                 </p>
                 <Button onClick={handleAnalyze} disabled={isPending} data-testid="button-analyze">
                   {isPending ? (
                     <>
                       <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                      Analyzing...
+                      分析中...
                     </>
                   ) : (
                     <>
                       <Sparkles className="w-4 h-4 mr-2" />
-                      Analyze Career Paths
+                      キャリアパスを分析する
                     </>
                   )}
                 </Button>
@@ -184,7 +184,7 @@ export default function StoryDetail() {
           <div className="space-y-4">
             {movie.credits?.cast?.slice(0, 8).length > 0 && (
               <Card className="p-4" data-testid="card-cast">
-                <h3 className="font-semibold mb-3 text-sm">Top Cast</h3>
+                <h3 className="font-semibold mb-3 text-sm">主要キャスト</h3>
                 <div className="space-y-2">
                   {movie.credits.cast.slice(0, 8).map((person: any) => (
                     <div key={person.id} className="flex items-center gap-2" data-testid={`text-cast-${person.id}`}>
@@ -208,18 +208,18 @@ export default function StoryDetail() {
             )}
 
             <Card className="p-4" data-testid="card-quick-actions">
-              <h3 className="font-semibold mb-3 text-sm">Quick Actions</h3>
+              <h3 className="font-semibold mb-3 text-sm">クイックアクション</h3>
               <div className="space-y-2">
                 <Link href="/explore">
                   <Button variant="outline" className="w-full justify-start" data-testid="button-browse-more">
                     <BookOpen className="w-4 h-4 mr-2" />
-                    Browse More Stories
+                    もっと物語を探す
                   </Button>
                 </Link>
                 <Link href="/recommendations">
                   <Button variant="outline" className="w-full justify-start" data-testid="button-recommendations">
                     <Sparkles className="w-4 h-4 mr-2" />
-                    View Recommendations
+                    おすすめを見る
                   </Button>
                 </Link>
               </div>

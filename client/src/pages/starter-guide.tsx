@@ -34,9 +34,9 @@ export default function StarterGuidePage() {
     <div className="p-6">
       <div className="max-w-4xl mx-auto">
         <div className="mb-8">
-          <h1 className="font-serif text-2xl font-bold" data-testid="text-page-title">Your 90-Day Starter Guide</h1>
+          <h1 className="font-serif text-2xl font-bold" data-testid="text-page-title">あなたの90日スターターガイド</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            A personalized roadmap based on your exploration patterns
+            あなたの探索パターンに基づいたパーソナライズされたロードマップ
           </p>
         </div>
 
@@ -49,9 +49,9 @@ export default function StarterGuidePage() {
         ) : !guide ? (
           <Card className="p-12 text-center" data-testid="card-generate-cta">
             <Calendar className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-            <h3 className="font-semibold text-lg mb-2">Generate Your Guide</h3>
+            <h3 className="font-semibold text-lg mb-2">ガイドを生成する</h3>
             <p className="text-muted-foreground mb-6 max-w-md mx-auto">
-              Based on the movies and stories you've explored, AI will create a personalized 90-day action plan with books, skills, and concrete steps.
+              あなたが探索した映画や物語に基づいて、AIが書籍、スキル、具体的なアクションを含む90日間のアクションプランを作成します。
             </p>
             <Button
               onClick={() => generateMutation.mutate()}
@@ -59,9 +59,9 @@ export default function StarterGuidePage() {
               data-testid="button-generate-guide"
             >
               {generateMutation.isPending ? (
-                <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Generating...</>
+                <><Loader2 className="w-4 h-4 mr-2 animate-spin" />生成中...</>
               ) : (
-                <><Sparkles className="w-4 h-4 mr-2" />Generate My Guide</>
+                <><Sparkles className="w-4 h-4 mr-2" />ガイドを生成する</>
               )}
             </Button>
           </Card>
@@ -72,7 +72,7 @@ export default function StarterGuidePage() {
                 <Card className="p-6" data-testid="card-summary">
                   <div className="flex items-center gap-2 mb-3">
                     <Sparkles className="w-5 h-5 text-primary" />
-                    <h2 className="font-semibold text-lg">Your Path</h2>
+                    <h2 className="font-semibold text-lg">あなたの道</h2>
                   </div>
                   <p className="text-muted-foreground leading-relaxed" data-testid="text-summary">{guide.summary}</p>
                 </Card>
@@ -83,13 +83,13 @@ export default function StarterGuidePage() {
               <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
                 <div className="flex items-center gap-2 mb-4">
                   <BookOpen className="w-5 h-5 text-primary" />
-                  <h2 className="font-semibold text-lg">5 Books to Read</h2>
+                  <h2 className="font-semibold text-lg">読むべき5冊の本</h2>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {books.map((book: any, i: number) => (
                     <Card key={i} className="p-4" data-testid={`card-book-${i}`}>
                       <h3 className="font-medium mb-1" data-testid={`text-book-title-${i}`}>{book.title}</h3>
-                      <p className="text-sm text-muted-foreground mb-2">by {book.author}</p>
+                      <p className="text-sm text-muted-foreground mb-2">著者: {book.author}</p>
                       <p className="text-sm text-muted-foreground">{book.reason}</p>
                     </Card>
                   ))}
@@ -101,7 +101,7 @@ export default function StarterGuidePage() {
               <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
                 <div className="flex items-center gap-2 mb-4">
                   <Zap className="w-5 h-5 text-primary" />
-                  <h2 className="font-semibold text-lg">3 Skills to Build</h2>
+                  <h2 className="font-semibold text-lg">身につけるべき3つのスキル</h2>
                 </div>
                 <div className="space-y-3">
                   {skills.map((skill: any, i: number) => (
@@ -109,7 +109,7 @@ export default function StarterGuidePage() {
                       <h3 className="font-medium mb-1" data-testid={`text-skill-name-${i}`}>{skill.name}</h3>
                       <p className="text-sm text-muted-foreground mb-2">{skill.description}</p>
                       {skill.resources && (
-                        <p className="text-xs text-muted-foreground">Resources: {skill.resources}</p>
+                        <p className="text-xs text-muted-foreground">参考リソース: {skill.resources}</p>
                       )}
                     </Card>
                   ))}
@@ -121,7 +121,7 @@ export default function StarterGuidePage() {
               <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
                 <div className="flex items-center gap-2 mb-4">
                   <Target className="w-5 h-5 text-primary" />
-                  <h2 className="font-semibold text-lg">3 Actions to Take</h2>
+                  <h2 className="font-semibold text-lg">実行すべき3つのアクション</h2>
                 </div>
                 <div className="space-y-3">
                   {actions.map((action: any, i: number) => (
