@@ -5,9 +5,11 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { posterUrl, backdropUrl } from "@/lib/tmdb";
 import { motion } from "framer-motion";
-import { ArrowRight, Sparkles, Building2, BookOpen, Compass, TrendingUp, Film } from "lucide-react";
+import { ArrowRight, Sparkles, Building2, BookOpen, Compass, TrendingUp, Film, Sun, Moon } from "lucide-react";
+import { useTheme } from "@/components/theme-provider";
 
 export default function Landing() {
+  const { theme, toggleTheme } = useTheme();
   const { data: trending } = useQuery<any>({
     queryKey: ["/api/tmdb/trending"],
   });
@@ -27,6 +29,12 @@ export default function Landing() {
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-black/40" />
         <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-transparent to-transparent" />
+
+        <div className="absolute top-4 right-4 z-20">
+          <Button variant="ghost" size="icon" onClick={toggleTheme} className="text-white" data-testid="button-landing-theme-toggle">
+            {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          </Button>
+        </div>
 
         <div className="relative z-10 max-w-7xl mx-auto px-6 w-full">
           <motion.div
@@ -50,7 +58,7 @@ export default function Landing() {
                 </Button>
               </Link>
               <Link href="/company/register">
-                <Button size="lg" variant="outline" className="text-white backdrop-blur-sm bg-white/10" data-testid="button-company-register">
+                <Button size="lg" variant="outline" className="text-white backdrop-blur-sm bg-white/10 border-white/20" data-testid="button-company-register">
                   <Building2 className="w-4 h-4 mr-2" />
                   List Your Opportunity
                 </Button>

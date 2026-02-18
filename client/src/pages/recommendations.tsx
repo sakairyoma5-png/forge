@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getSessionId } from "@/lib/session";
 import { motion } from "framer-motion";
-import { ArrowLeft, MapPin, ExternalLink, Briefcase, GraduationCap, Layers, Compass } from "lucide-react";
+import { MapPin, ExternalLink, Briefcase, GraduationCap, Layers, Compass } from "lucide-react";
 import type { CompanyOffering } from "@shared/schema";
 
 const TYPE_ICONS: Record<string, any> = {
@@ -23,20 +23,13 @@ export default function Recommendations() {
   });
 
   return (
-    <div className="min-h-screen py-8">
-      <div className="max-w-4xl mx-auto px-6">
-        <div className="flex items-center gap-4 mb-8 flex-wrap">
-          <Link href="/">
-            <Button variant="ghost" size="icon" data-testid="button-back">
-              <ArrowLeft className="w-4 h-4" />
-            </Button>
-          </Link>
-          <div>
-            <h1 className="font-serif text-2xl font-bold">Your Recommendations</h1>
-            <p className="text-sm text-muted-foreground">
-              Opportunities matched to your interests based on stories you've explored
-            </p>
-          </div>
+    <div className="p-6">
+      <div className="max-w-4xl mx-auto">
+        <div className="mb-8">
+          <h1 className="font-serif text-2xl font-bold" data-testid="text-page-title">Your Recommendations</h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            Opportunities matched to your interests based on stories you've explored
+          </p>
         </div>
 
         {isLoading ? (
@@ -46,7 +39,7 @@ export default function Recommendations() {
             ))}
           </div>
         ) : !offerings || offerings.length === 0 ? (
-          <Card className="p-12 text-center">
+          <Card className="p-12 text-center" data-testid="card-empty-state">
             <Compass className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
             <h3 className="font-semibold text-lg mb-2">No Recommendations Yet</h3>
             <p className="text-muted-foreground mb-6 max-w-md mx-auto">
@@ -77,14 +70,14 @@ export default function Recommendations() {
                       <div className="flex-1 min-w-0">
                         <div className="flex items-start justify-between gap-3 flex-wrap">
                           <div>
-                            <h3 className="font-semibold">{offering.title}</h3>
-                            <p className="text-sm text-muted-foreground">{offering.companyName}</p>
+                            <h3 className="font-semibold" data-testid={`text-offering-title-${offering.id}`}>{offering.title}</h3>
+                            <p className="text-sm text-muted-foreground" data-testid={`text-company-name-${offering.id}`}>{offering.companyName}</p>
                           </div>
                           <Badge variant="outline" className="capitalize text-xs flex-shrink-0">
                             {offering.offeringType}
                           </Badge>
                         </div>
-                        <p className="text-sm text-muted-foreground mt-2 line-clamp-2">{offering.description}</p>
+                        <p className="text-sm text-muted-foreground mt-2 line-clamp-2" data-testid={`text-offering-desc-${offering.id}`}>{offering.description}</p>
                         <div className="flex flex-wrap items-center gap-3 mt-3">
                           {offering.location && (
                             <span className="flex items-center gap-1 text-xs text-muted-foreground">
