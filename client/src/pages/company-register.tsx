@@ -3,7 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Link, useLocation } from "wouter";
+import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -14,8 +14,7 @@ import { Switch } from "@/components/ui/switch";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { motion } from "framer-motion";
-import { ArrowLeft, Building2, Check, Loader2 } from "lucide-react";
+import { Building2, Check, Loader2 } from "lucide-react";
 
 const formSchema = z.object({
   companyName: z.string().min(2, "Company name is required"),
@@ -30,7 +29,7 @@ const formSchema = z.object({
   careerFields: z.array(z.string()).min(1, "Select at least one career field"),
   requirements: z.string().optional().or(z.literal("")),
   applicationUrl: z.string().url("Valid URL required").optional().or(z.literal("")),
-  subscriptionTier: z.string().min(1, "Select a subscription"),
+  subscriptionTier: z.string().min(1, "Select a subscription plan"),
   expiresAt: z.string().optional().or(z.literal("")),
 });
 
@@ -98,21 +97,14 @@ export default function CompanyRegister() {
   };
 
   return (
-    <div className="min-h-screen py-8">
-      <div className="max-w-3xl mx-auto px-6">
-        <div className="flex items-center gap-4 mb-8 flex-wrap">
-          <Link href="/">
-            <Button variant="ghost" size="icon" data-testid="button-back">
-              <ArrowLeft className="w-4 h-4" />
-            </Button>
-          </Link>
-          <div>
-            <h1 className="font-serif text-2xl font-bold">Register Your Opportunity</h1>
-            <p className="text-sm text-muted-foreground">List internships, courses, or programs for career seekers</p>
-          </div>
+    <div className="p-6">
+      <div className="max-w-3xl mx-auto">
+        <div className="mb-8">
+          <h1 className="font-serif text-2xl font-bold" data-testid="text-page-title">Register Your Opportunity</h1>
+          <p className="text-sm text-muted-foreground mt-1">List internships, courses, or programs for career seekers</p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
           {[
             { tier: "monthly", price: "$49", period: "/month", features: ["Standard listing", "AI-matched recommendations", "Analytics dashboard"] },
             { tier: "annual", price: "$399", period: "/year", features: ["Priority listing", "AI-matched recommendations", "Advanced analytics", "Featured placement", "Save 32%"] },
@@ -123,9 +115,9 @@ export default function CompanyRegister() {
               onClick={() => form.setValue("subscriptionTier", plan.tier, { shouldValidate: true })}
               data-testid={`card-plan-${plan.tier}`}
             >
-              <h3 className="font-semibold capitalize mb-1">{plan.tier}</h3>
+              <h3 className="font-semibold capitalize mb-1" data-testid={`text-plan-name-${plan.tier}`}>{plan.tier}</h3>
               <div className="mb-3">
-                <span className="text-2xl font-bold">{plan.price}</span>
+                <span className="text-2xl font-bold" data-testid={`text-plan-price-${plan.tier}`}>{plan.price}</span>
                 <span className="text-sm text-muted-foreground">{plan.period}</span>
               </div>
               <ul className="space-y-1.5">

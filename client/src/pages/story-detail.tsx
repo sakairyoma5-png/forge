@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useRoute, Link } from "wouter";
 import { Button } from "@/components/ui/button";
@@ -9,7 +8,7 @@ import { posterUrl, backdropUrl } from "@/lib/tmdb";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { getSessionId } from "@/lib/session";
 import { motion } from "framer-motion";
-import { ArrowLeft, Sparkles, Star, Clock, BookOpen, Loader2 } from "lucide-react";
+import { Sparkles, Star, Clock, BookOpen, Loader2 } from "lucide-react";
 
 export default function StoryDetail() {
   const [, params] = useRoute("/story/:tmdbId");
@@ -33,6 +32,9 @@ export default function StoryDetail() {
       const res = await apiRequest("POST", "/api/analyze-story", { storyId, sessionId });
       return res.json();
     },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/interest-scores", sessionId] });
+    },
   });
 
   const handleAnalyze = async () => {
@@ -45,7 +47,7 @@ export default function StoryDetail() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen">
+      <div>
         <Skeleton className="h-[50vh] w-full" />
         <div className="max-w-4xl mx-auto px-6 py-8">
           <Skeleton className="h-8 w-1/2 mb-4" />
@@ -63,8 +65,8 @@ export default function StoryDetail() {
   const director = movie.credits?.crew?.find((c: any) => c.job === "Director");
 
   return (
-    <div className="min-h-screen">
-      <div className="relative h-[50vh] md:h-[60vh]">
+    <div>
+      <div className="relative h-[40vh] md:h-[50vh]">
         {movie.backdrop_path && (
           <img
             src={backdropUrl(movie.backdrop_path, "original")}
@@ -75,26 +77,19 @@ export default function StoryDetail() {
         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-black/30" />
         <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-transparent to-transparent" />
 
-        <div className="absolute top-4 left-4 z-20">
-          <Link href="/explore">
-            <Button variant="outline" size="icon" className="bg-black/30 backdrop-blur-sm text-white border-white/20" data-testid="button-back">
-              <ArrowLeft className="w-4 h-4" />
-            </Button>
-          </Link>
-        </div>
-
         <div className="absolute bottom-0 left-0 right-0 z-10">
           <div className="max-w-4xl mx-auto px-6 pb-8 flex gap-6 items-end flex-wrap">
             {movie.poster_path && (
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="hidden md:block w-40 flex-shrink-0"
+                className="hidden md:block w-36 flex-shrink-0"
               >
                 <img
                   src={posterUrl(movie.poster_path, "w342")}
                   alt={movie.title}
                   className="w-full rounded-md shadow-2xl"
+                  data-testid="img-poster"
                 />
               </motion.div>
             )}
@@ -104,21 +99,21 @@ export default function StoryDetail() {
               transition={{ delay: 0.1 }}
               className="flex-1 min-w-0"
             >
-              <h1 className="font-serif text-3xl md:text-5xl font-bold text-white mb-3">{movie.title}</h1>
+              <h1 className="font-serif text-3xl md:text-4xl font-bold text-white mb-3" data-testid="text-movie-title">{movie.title}</h1>
               <div className="flex flex-wrap items-center gap-3 text-sm text-gray-300">
-                {year && <span>{year}</span>}
+                {year && <span data-testid="text-year">{year}</span>}
                 {runtime && (
-                  <span className="flex items-center gap-1">
+                  <span className="flex items-center gap-1" data-testid="text-runtime">
                     <Clock className="w-3 h-3" /> {runtime}
                   </span>
                 )}
                 {movie.vote_average > 0 && (
-                  <span className="flex items-center gap-1">
+                  <span className="flex items-center gap-1" data-testid="text-rating">
                     <Star className="w-3 h-3 fill-yellow-500 text-yellow-500" />
                     {movie.vote_average.toFixed(1)}
                   </span>
                 )}
-                {director && <span>Dir. {director.name}</span>}
+                {director && <span data-testid="text-director">Dir. {director.name}</span>}
               </div>
               <div className="flex flex-wrap gap-1.5 mt-3">
                 {movie.genres?.map((g: any) => (
@@ -137,7 +132,7 @@ export default function StoryDetail() {
           <div className="md:col-span-2 space-y-6">
             <div>
               <h2 className="font-semibold text-lg mb-3">Overview</h2>
-              <p className="text-muted-foreground leading-relaxed">{movie.overview}</p>
+              <p className="text-muted-foreground leading-relaxed" data-testid="text-overview">{movie.overview}</p>
             </div>
 
             {analysis ? (
@@ -145,25 +140,25 @@ export default function StoryDetail() {
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
               >
-                <Card className="p-6">
+                <Card className="p-6" data-testid="card-career-insights">
                   <div className="flex items-center gap-2 mb-4">
                     <Sparkles className="w-5 h-5 text-primary" />
                     <h2 className="font-semibold text-lg">Career Insights</h2>
                   </div>
-                  <p className="text-muted-foreground leading-relaxed whitespace-pre-line mb-4">
+                  <p className="text-muted-foreground leading-relaxed whitespace-pre-line mb-4" data-testid="text-analysis">
                     {analysis.analysis}
                   </p>
                   {analysis.careerTags?.length > 0 && (
                     <div className="flex flex-wrap gap-1.5">
                       {analysis.careerTags.map((tag: string) => (
-                        <Badge key={tag} variant="outline" className="text-xs">{tag}</Badge>
+                        <Badge key={tag} variant="outline" className="text-xs capitalize" data-testid={`badge-tag-${tag}`}>{tag}</Badge>
                       ))}
                     </div>
                   )}
                 </Card>
               </motion.div>
             ) : (
-              <Card className="p-6 text-center">
+              <Card className="p-6 text-center" data-testid="card-analyze-cta">
                 <Sparkles className="w-8 h-8 text-primary mx-auto mb-3" />
                 <h3 className="font-semibold mb-2">Discover Career Connections</h3>
                 <p className="text-sm text-muted-foreground mb-4">
@@ -188,7 +183,7 @@ export default function StoryDetail() {
 
           <div className="space-y-4">
             {movie.credits?.cast?.slice(0, 8).length > 0 && (
-              <Card className="p-4">
+              <Card className="p-4" data-testid="card-cast">
                 <h3 className="font-semibold mb-3 text-sm">Top Cast</h3>
                 <div className="space-y-2">
                   {movie.credits.cast.slice(0, 8).map((person: any) => (
@@ -212,7 +207,7 @@ export default function StoryDetail() {
               </Card>
             )}
 
-            <Card className="p-4">
+            <Card className="p-4" data-testid="card-quick-actions">
               <h3 className="font-semibold mb-3 text-sm">Quick Actions</h3>
               <div className="space-y-2">
                 <Link href="/explore">
@@ -221,10 +216,10 @@ export default function StoryDetail() {
                     Browse More Stories
                   </Button>
                 </Link>
-                <Link href="/guide">
-                  <Button variant="outline" className="w-full justify-start" data-testid="button-starter-guide">
+                <Link href="/recommendations">
+                  <Button variant="outline" className="w-full justify-start" data-testid="button-recommendations">
                     <Sparkles className="w-4 h-4 mr-2" />
-                    My 90-Day Guide
+                    View Recommendations
                   </Button>
                 </Link>
               </div>

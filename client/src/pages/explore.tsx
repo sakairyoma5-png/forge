@@ -3,11 +3,10 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { posterUrl } from "@/lib/tmdb";
 import { motion } from "framer-motion";
-import { Search, Film, Star, ArrowLeft } from "lucide-react";
+import { Search, Film, Star } from "lucide-react";
 
 export default function Explore() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -39,42 +38,35 @@ export default function Explore() {
   const isLoading = activeSearch ? searchLoading : trendingLoading;
 
   return (
-    <div className="min-h-screen">
-      <div className="sticky top-0 z-50 bg-background/95 backdrop-blur-sm border-b">
-        <div className="max-w-7xl mx-auto px-6 py-4">
-          <div className="flex items-center gap-4 flex-wrap">
-            <Link href="/">
-              <Button variant="ghost" size="icon" data-testid="button-back-home">
-                <ArrowLeft className="w-4 h-4" />
-              </Button>
-            </Link>
-            <h1 className="font-serif text-xl font-bold">Explore</h1>
-            <form onSubmit={handleSearch} className="flex-1 max-w-md ml-auto flex gap-2">
-              <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input
-                  type="search"
-                  placeholder="Search movies..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10"
-                  data-testid="input-search"
-                />
-              </div>
-              <Button type="submit" data-testid="button-search">Search</Button>
-            </form>
+    <div className="p-6">
+      <div className="max-w-6xl mx-auto">
+        <div className="flex items-center gap-4 mb-8 flex-wrap">
+          <div className="flex-1 min-w-0">
+            <h1 className="font-serif text-2xl font-bold" data-testid="text-page-title">Explore Stories</h1>
+            <p className="text-sm text-muted-foreground mt-1">
+              Click on any movie to discover career paths connected to its themes
+            </p>
           </div>
+          <form onSubmit={handleSearch} className="flex gap-2 w-full sm:w-auto">
+            <div className="relative flex-1 sm:w-64">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Input
+                type="search"
+                placeholder="Search movies..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-10"
+                data-testid="input-search"
+              />
+            </div>
+            <Button type="submit" data-testid="button-search">Search</Button>
+          </form>
         </div>
-      </div>
 
-      <div className="max-w-7xl mx-auto px-6 py-8">
-        <div className="mb-6">
-          <h2 className="text-lg font-semibold mb-1">
+        <div className="mb-4">
+          <h2 className="text-lg font-semibold" data-testid="text-section-title">
             {activeSearch ? `Results for "${activeSearch}"` : "Trending This Week"}
           </h2>
-          <p className="text-sm text-muted-foreground">
-            Click on any movie to discover career paths connected to its themes
-          </p>
         </div>
 
         {isLoading ? (
@@ -88,7 +80,7 @@ export default function Explore() {
             ))}
           </div>
         ) : movies.length === 0 ? (
-          <div className="text-center py-20">
+          <div className="text-center py-20" data-testid="text-no-results">
             <Film className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
             <p className="text-muted-foreground">No results found. Try a different search.</p>
           </div>
@@ -117,10 +109,10 @@ export default function Explore() {
                         </div>
                       )}
                     </div>
-                    <h3 className="text-sm font-medium truncate">{movie.title}</h3>
+                    <h3 className="text-sm font-medium truncate" data-testid={`text-movie-title-${movie.id}`}>{movie.title}</h3>
                     <div className="flex items-center gap-2 mt-1">
                       {movie.vote_average > 0 && (
-                        <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                        <span className="flex items-center gap-1 text-xs text-muted-foreground" data-testid={`text-rating-${movie.id}`}>
                           <Star className="w-3 h-3 fill-yellow-500 text-yellow-500" />
                           {movie.vote_average.toFixed(1)}
                         </span>
