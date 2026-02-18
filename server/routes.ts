@@ -9,15 +9,15 @@ const openai = new OpenAI({
 });
 
 const TMDB_BASE = "https://api.themoviedb.org/3";
-const TMDB_TOKEN = process.env.TMDB_API_TOKEN;
 
 async function tmdbFetch(path: string, params: Record<string, string> = {}) {
+  const token = (process.env.TMDB_API_TOKEN || "").trim();
   const url = new URL(`${TMDB_BASE}${path}`);
   Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
   const res = await fetch(url.toString(), {
     headers: {
-      Authorization: `Bearer ${TMDB_TOKEN}`,
-      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+      accept: "application/json",
     },
   });
   if (!res.ok) throw new Error(`TMDb error: ${res.status}`);
