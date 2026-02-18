@@ -12,8 +12,10 @@ import {
   SidebarFooter,
 } from "@/components/ui/sidebar";
 import { useTheme } from "@/components/theme-provider";
+import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
-import { Compass, Film, Building2, Sparkles, Calendar, Sun, Moon, Home } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Compass, Film, Building2, Sparkles, Calendar, Sun, Moon, Home, LogIn, LogOut } from "lucide-react";
 
 const navItems = [
   { title: "ホーム", url: "/", icon: Home },
@@ -29,6 +31,15 @@ const companyItems = [
 export function AppSidebar() {
   const [location] = useLocation();
   const { theme, toggleTheme } = useTheme();
+  const { user, isAuthenticated, isLoading } = useAuth();
+
+  const displayName = user?.firstName
+    ? `${user.firstName}${user.lastName ? ` ${user.lastName}` : ""}`
+    : user?.email || "";
+
+  const initials = user?.firstName
+    ? user.firstName.charAt(0).toUpperCase()
+    : user?.email?.charAt(0).toUpperCase() || "?";
 
   return (
     <Sidebar>
@@ -84,7 +95,35 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="p-4">
+      <SidebarFooter className="p-4 space-y-3">
+        {!isLoading && (
+          isAuthenticated && user ? (
+            <div className="space-y-3">
+              <div className="flex items-center gap-2">
+                <Avatar className="w-8 h-8">
+                  <AvatarImage src={user.profileImageUrl || undefined} alt={displayName} />
+                  <AvatarFallback className="text-xs">{initials}</AvatarFallback>
+                </Avatar>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-medium truncate" data-testid="text-user-name">{displayName}</p>
+                </div>
+              </div>
+              <a href="/api/logout">
+                <Button variant="ghost" size="sm" className="w-full justify-start" data-testid="button-logout">
+                  <LogOut className="w-4 h-4 mr-2" />
+                  ログアウト
+                </Button>
+              </a>
+            </div>
+          ) : (
+            <a href="/api/login">
+              <Button variant="default" size="sm" className="w-full" data-testid="button-login">
+                <LogIn className="w-4 h-4 mr-2" />
+                ログイン
+              </Button>
+            </a>
+          )
+        )}
         <Button
           variant="ghost"
           size="icon"

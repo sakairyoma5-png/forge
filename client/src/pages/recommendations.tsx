@@ -4,9 +4,9 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getSessionId } from "@/lib/session";
+import { useAuth } from "@/hooks/use-auth";
 import { motion } from "framer-motion";
-import { MapPin, ExternalLink, Briefcase, GraduationCap, Layers, Compass } from "lucide-react";
+import { MapPin, ExternalLink, Briefcase, GraduationCap, Layers, Compass, LogIn } from "lucide-react";
 import type { CompanyOffering } from "@shared/schema";
 
 const TYPE_ICONS: Record<string, any> = {
@@ -22,11 +22,34 @@ const TYPE_LABELS: Record<string, string> = {
 };
 
 export default function Recommendations() {
-  const sessionId = getSessionId();
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
 
   const { data: offerings, isLoading } = useQuery<CompanyOffering[]>({
-    queryKey: ["/api/recommendations", sessionId],
+    queryKey: ["/api/recommendations"],
+    enabled: isAuthenticated,
   });
+
+  if (!authLoading && !isAuthenticated) {
+    return (
+      <div className="p-6">
+        <div className="max-w-4xl mx-auto">
+          <Card className="p-12 text-center" data-testid="card-login-required">
+            <Compass className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+            <h3 className="font-semibold text-lg mb-2">ログインが必要です</h3>
+            <p className="text-muted-foreground mb-6 max-w-md mx-auto">
+              おすすめを表示するにはログインしてください。あなたの興味に基づいてキャリア機会をマッチングします。
+            </p>
+            <a href="/api/login">
+              <Button data-testid="button-login">
+                <LogIn className="w-4 h-4 mr-2" />
+                ログイン
+              </Button>
+            </a>
+          </Card>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="p-6">
@@ -38,7 +61,7 @@ export default function Recommendations() {
           </p>
         </div>
 
-        {isLoading ? (
+        {isLoading || authLoading ? (
           <div className="space-y-4">
             {Array.from({ length: 4 }).map((_, i) => (
               <Skeleton key={i} className="h-40 rounded-md" />

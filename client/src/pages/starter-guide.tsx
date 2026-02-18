@@ -4,31 +4,54 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { getSessionId } from "@/lib/session";
+import { useAuth } from "@/hooks/use-auth";
 import { motion } from "framer-motion";
-import { BookOpen, Zap, Target, Sparkles, Loader2, Calendar } from "lucide-react";
+import { BookOpen, Zap, Target, Sparkles, Loader2, Calendar, LogIn } from "lucide-react";
 import type { StarterGuide } from "@shared/schema";
 
 export default function StarterGuidePage() {
-  const sessionId = getSessionId();
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
 
   const { data: guide, isLoading } = useQuery<StarterGuide>({
-    queryKey: ["/api/starter-guide", sessionId],
+    queryKey: ["/api/starter-guide"],
+    enabled: isAuthenticated,
   });
 
   const generateMutation = useMutation({
     mutationFn: async () => {
-      const res = await apiRequest("POST", "/api/starter-guide", { sessionId });
+      const res = await apiRequest("POST", "/api/starter-guide", {});
       return res.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/starter-guide", sessionId] });
+      queryClient.invalidateQueries({ queryKey: ["/api/starter-guide"] });
     },
   });
 
   const books = (guide?.books as any[]) || [];
   const skills = (guide?.skills as any[]) || [];
   const actions = (guide?.actions as any[]) || [];
+
+  if (!authLoading && !isAuthenticated) {
+    return (
+      <div className="p-6">
+        <div className="max-w-4xl mx-auto">
+          <Card className="p-12 text-center" data-testid="card-login-required">
+            <Calendar className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+            <h3 className="font-semibold text-lg mb-2">ログインが必要です</h3>
+            <p className="text-muted-foreground mb-6 max-w-md mx-auto">
+              90日ガイドを生成するにはログインしてください。あなたの探索パターンに基づいたパーソナライズされたロードマップを作成します。
+            </p>
+            <a href="/api/login">
+              <Button data-testid="button-login">
+                <LogIn className="w-4 h-4 mr-2" />
+                ログイン
+              </Button>
+            </a>
+          </Card>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="p-6">
@@ -40,7 +63,7 @@ export default function StarterGuidePage() {
           </p>
         </div>
 
-        {isLoading ? (
+        {isLoading || authLoading ? (
           <div className="space-y-4">
             {Array.from({ length: 3 }).map((_, i) => (
               <Skeleton key={i} className="h-48 rounded-md" />
