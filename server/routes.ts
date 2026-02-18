@@ -1,6 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integrations/auth";
 import OpenAI from "openai";
 
 const openai = new OpenAI({
@@ -24,12 +25,19 @@ async function tmdbFetch(path: string, params: Record<string, string> = {}) {
   return res.json();
 }
 
+function getUserId(req: any): string {
+  return req.user?.claims?.sub;
+}
+
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
 
-  // ─── TMDb Proxy ───
+  await setupAuth(app);
+  registerAuthRoutes(app);
+
+  // ─── TMDb Proxy (public) ───
   app.get("/api/tmdb/trending", async (_req, res) => {
     try {
       const data = await tmdbFetch("/trending/movie/week");
@@ -68,7 +76,7 @@ export async function registerRoutes(
     }
   });
 
-  // ─── Stories ───
+  // ─── Stories (public) ───
   app.get("/api/stories", async (req, res) => {
     try {
       const limit = parseInt(req.query.limit as string) || 20;
@@ -128,14 +136,18 @@ export async function registerRoutes(
     }
   });
 
-  // ─── AI Career Analysis ───
-  app.post("/api/analyze-story", async (req, res) => {
+  // ─── AI Career Analysis (requires login) ───
+  app.post("/api/analyze-story", isAuthenticated, async (req, res) => {
     try {
-      const { storyId, sessionId } = req.body;
+      const userId = getUserId(req);
+      const { storyId } = req.body;
       const story = await storage.getStory(storyId);
       if (!story) return res.status(404).json({ error: "Story not found" });
 
       if (story.aiAnalysis) {
+        if (userId) {
+          await storage.trackInterest({ userId, storyId, action: "analyze" });
+        }
         return res.json({ analysis: story.aiAnalysis, careerTags: story.careerTags });
       }
 
@@ -162,12 +174,12 @@ export async function registerRoutes(
 
       await storage.updateStoryAnalysis(storyId, result.analysis, result.careerTags || []);
 
-      if (sessionId && result.interestScores) {
-        const currentScores = await storage.getInterestScores(sessionId);
+      if (userId && result.interestScores) {
+        const currentScores = await storage.getInterestScores(userId);
         const scores = result.interestScores;
         if (currentScores) {
           await storage.upsertInterestScores({
-            sessionId,
+            userId,
             tech: Math.min(1, (currentScores.tech + (scores.tech || 0)) / 2),
             finance: Math.min(1, (currentScores.finance + (scores.finance || 0)) / 2),
             startup: Math.min(1, (currentScores.startup + (scores.startup || 0)) / 2),
@@ -177,7 +189,7 @@ export async function registerRoutes(
           });
         } else {
           await storage.upsertInterestScores({
-            sessionId,
+            userId,
             tech: scores.tech || 0,
             finance: scores.finance || 0,
             startup: scores.startup || 0,
@@ -188,8 +200,8 @@ export async function registerRoutes(
         }
       }
 
-      if (sessionId) {
-        await storage.trackInterest({ sessionId, storyId, action: "analyze" });
+      if (userId) {
+        await storage.trackInterest({ userId, storyId, action: "analyze" });
       }
 
       res.json({ analysis: result.analysis, careerTags: result.careerTags });
@@ -199,27 +211,29 @@ export async function registerRoutes(
     }
   });
 
-  // ─── Interest Tracking ───
-  app.post("/api/track-interest", async (req, res) => {
+  // ─── Interest Tracking (requires login) ───
+  app.post("/api/track-interest", isAuthenticated, async (req, res) => {
     try {
-      const { sessionId, storyId, action } = req.body;
-      const interest = await storage.trackInterest({ sessionId, storyId, action });
+      const userId = getUserId(req);
+      const { storyId, action } = req.body;
+      const interest = await storage.trackInterest({ userId, storyId, action });
       res.json(interest);
     } catch (e: any) {
       res.status(500).json({ error: e.message });
     }
   });
 
-  app.get("/api/interest-scores/:sessionId", async (req, res) => {
+  app.get("/api/interest-scores", isAuthenticated, async (req, res) => {
     try {
-      const scores = await storage.getInterestScores(req.params.sessionId);
+      const userId = getUserId(req);
+      const scores = await storage.getInterestScores(userId);
       res.json(scores || { tech: 0, finance: 0, startup: 0, creative: 0, leadership: 0, social: 0 });
     } catch (e: any) {
       res.status(500).json({ error: e.message });
     }
   });
 
-  // ─── Company Offerings ───
+  // ─── Company Offerings (public read, public create for now) ───
   app.get("/api/offerings", async (req, res) => {
     try {
       const offerings = await storage.getActiveOfferings();
@@ -248,10 +262,11 @@ export async function registerRoutes(
     }
   });
 
-  // ─── AI Recommendations ───
-  app.get("/api/recommendations/:sessionId", async (req, res) => {
+  // ─── AI Recommendations (requires login) ───
+  app.get("/api/recommendations", isAuthenticated, async (req, res) => {
     try {
-      const scores = await storage.getInterestScores(req.params.sessionId);
+      const userId = getUserId(req);
+      const scores = await storage.getInterestScores(userId);
       const offerings = await storage.getActiveOfferings();
 
       if (!scores || offerings.length === 0) {
@@ -281,15 +296,15 @@ export async function registerRoutes(
     }
   });
 
-  // ─── 90-Day Starter Guide ───
-  app.post("/api/starter-guide", async (req, res) => {
+  // ─── 90-Day Starter Guide (requires login) ───
+  app.post("/api/starter-guide", isAuthenticated, async (req, res) => {
     try {
-      const { sessionId } = req.body;
-      const existing = await storage.getStarterGuide(sessionId);
+      const userId = getUserId(req);
+      const existing = await storage.getStarterGuide(userId);
       if (existing) return res.json(existing);
 
-      const scores = await storage.getInterestScores(sessionId);
-      const interests = await storage.getUserInterests(sessionId);
+      const scores = await storage.getInterestScores(userId);
+      const interests = await storage.getUserInterests(userId);
 
       const interestStories = [];
       for (const interest of interests.slice(0, 5)) {
@@ -322,7 +337,7 @@ export async function registerRoutes(
       const result = JSON.parse(response.choices[0]?.message?.content || "{}");
 
       const guide = await storage.createStarterGuide({
-        sessionId,
+        userId,
         books: result.books || [],
         skills: result.skills || [],
         actions: result.actions || [],
@@ -336,9 +351,10 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/starter-guide/:sessionId", async (req, res) => {
+  app.get("/api/starter-guide", isAuthenticated, async (req, res) => {
     try {
-      const guide = await storage.getStarterGuide(req.params.sessionId);
+      const userId = getUserId(req);
+      const guide = await storage.getStarterGuide(userId);
       if (!guide) return res.status(404).json({ error: "No guide found" });
       res.json(guide);
     } catch (e: any) {

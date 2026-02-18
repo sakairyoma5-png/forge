@@ -1,20 +1,15 @@
 import {
-  type User, type InsertUser,
   type Story, type InsertStory,
   type UserInterest, type InsertUserInterest,
   type InterestScore, type InsertInterestScore,
   type CompanyOffering, type InsertCompanyOffering,
   type StarterGuide, type InsertStarterGuide,
-  users, stories, userInterests, interestScores, companyOfferings, starterGuides,
+  stories, userInterests, interestScores, companyOfferings, starterGuides,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, ilike, sql } from "drizzle-orm";
 
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
-
   getStory(id: number): Promise<Story | undefined>;
   getStoryByTmdbId(tmdbId: number): Promise<Story | undefined>;
   getStories(limit?: number, offset?: number): Promise<Story[]>;
@@ -23,9 +18,9 @@ export interface IStorage {
   updateStoryAnalysis(id: number, analysis: string, careerTags: string[]): Promise<Story | undefined>;
 
   trackInterest(interest: InsertUserInterest): Promise<UserInterest>;
-  getUserInterests(sessionId: string): Promise<UserInterest[]>;
+  getUserInterests(userId: string): Promise<UserInterest[]>;
 
-  getInterestScores(sessionId: string): Promise<InterestScore | undefined>;
+  getInterestScores(userId: string): Promise<InterestScore | undefined>;
   upsertInterestScores(scores: InsertInterestScore): Promise<InterestScore>;
 
   getCompanyOfferings(filters?: { type?: string; field?: string }): Promise<CompanyOffering[]>;
@@ -33,26 +28,11 @@ export interface IStorage {
   createCompanyOffering(offering: InsertCompanyOffering): Promise<CompanyOffering>;
   getActiveOfferings(): Promise<CompanyOffering[]>;
 
-  getStarterGuide(sessionId: string): Promise<StarterGuide | undefined>;
+  getStarterGuide(userId: string): Promise<StarterGuide | undefined>;
   createStarterGuide(guide: InsertStarterGuide): Promise<StarterGuide>;
 }
 
 export class DatabaseStorage implements IStorage {
-  async getUser(id: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.id, id));
-    return user;
-  }
-
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.username, username));
-    return user;
-  }
-
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const [user] = await db.insert(users).values(insertUser).returning();
-    return user;
-  }
-
   async getStory(id: number): Promise<Story | undefined> {
     const [story] = await db.select().from(stories).where(eq(stories.id, id));
     return story;
@@ -89,15 +69,15 @@ export class DatabaseStorage implements IStorage {
     return created;
   }
 
-  async getUserInterests(sessionId: string): Promise<UserInterest[]> {
+  async getUserInterests(userId: string): Promise<UserInterest[]> {
     return db.select().from(userInterests)
-      .where(eq(userInterests.sessionId, sessionId))
+      .where(eq(userInterests.userId, userId))
       .orderBy(desc(userInterests.createdAt));
   }
 
-  async getInterestScores(sessionId: string): Promise<InterestScore | undefined> {
+  async getInterestScores(userId: string): Promise<InterestScore | undefined> {
     const [scores] = await db.select().from(interestScores)
-      .where(eq(interestScores.sessionId, sessionId));
+      .where(eq(interestScores.userId, userId));
     return scores;
   }
 
@@ -105,7 +85,7 @@ export class DatabaseStorage implements IStorage {
     const [result] = await db.insert(interestScores)
       .values(scores)
       .onConflictDoUpdate({
-        target: interestScores.sessionId,
+        target: interestScores.userId,
         set: {
           tech: scores.tech,
           finance: scores.finance,
@@ -141,9 +121,9 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(companyOfferings.createdAt));
   }
 
-  async getStarterGuide(sessionId: string): Promise<StarterGuide | undefined> {
+  async getStarterGuide(userId: string): Promise<StarterGuide | undefined> {
     const [guide] = await db.select().from(starterGuides)
-      .where(eq(starterGuides.sessionId, sessionId))
+      .where(eq(starterGuides.userId, userId))
       .orderBy(desc(starterGuides.createdAt));
     return guide;
   }

@@ -6,14 +6,14 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { posterUrl, backdropUrl } from "@/lib/tmdb";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { getSessionId } from "@/lib/session";
+import { useAuth } from "@/hooks/use-auth";
 import { motion } from "framer-motion";
-import { Sparkles, Star, Clock, BookOpen, Loader2 } from "lucide-react";
+import { Sparkles, Star, Clock, BookOpen, Loader2, LogIn } from "lucide-react";
 
 export default function StoryDetail() {
   const [, params] = useRoute("/story/:tmdbId");
   const tmdbId = params?.tmdbId;
-  const sessionId = getSessionId();
+  const { isAuthenticated } = useAuth();
 
   const { data: movie, isLoading } = useQuery<any>({
     queryKey: ["/api/tmdb/movie", tmdbId],
@@ -29,11 +29,11 @@ export default function StoryDetail() {
 
   const analyzeMutation = useMutation({
     mutationFn: async (storyId: number) => {
-      const res = await apiRequest("POST", "/api/analyze-story", { storyId, sessionId });
+      const res = await apiRequest("POST", "/api/analyze-story", { storyId });
       return res.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/interest-scores", sessionId] });
+      queryClient.invalidateQueries({ queryKey: ["/api/interest-scores"] });
     },
   });
 
@@ -157,7 +157,7 @@ export default function StoryDetail() {
                   )}
                 </Card>
               </motion.div>
-            ) : (
+            ) : isAuthenticated ? (
               <Card className="p-6 text-center" data-testid="card-analyze-cta">
                 <Sparkles className="w-8 h-8 text-primary mx-auto mb-3" />
                 <h3 className="font-semibold mb-2">キャリアとのつながりを発見</h3>
@@ -177,6 +177,20 @@ export default function StoryDetail() {
                     </>
                   )}
                 </Button>
+              </Card>
+            ) : (
+              <Card className="p-6 text-center" data-testid="card-login-cta">
+                <Sparkles className="w-8 h-8 text-primary mx-auto mb-3" />
+                <h3 className="font-semibold mb-2">キャリアとのつながりを発見</h3>
+                <p className="text-sm text-muted-foreground mb-4">
+                  ログインすると、AIがこの映画のテーマを分析し、あなたに合ったキャリアパスを提案します。
+                </p>
+                <a href="/api/login">
+                  <Button data-testid="button-login-to-analyze">
+                    <LogIn className="w-4 h-4 mr-2" />
+                    ログインして分析する
+                  </Button>
+                </a>
               </Card>
             )}
           </div>

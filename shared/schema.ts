@@ -3,24 +3,12 @@ import { pgTable, text, varchar, serial, integer, timestamp, boolean, real, json
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-export const users = pgTable("users", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
-});
-
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
-});
-
-export type InsertUser = z.infer<typeof insertUserSchema>;
-export type User = typeof users.$inferSelect;
+export * from "./models/auth";
 
 export const stories = pgTable("stories", {
   id: serial("id").primaryKey(),
   tmdbId: integer("tmdb_id").unique(),
-  type: text("type").notNull(), // movie, person, book
+  type: text("type").notNull(),
   title: text("title").notNull(),
   overview: text("overview"),
   posterPath: text("poster_path"),
@@ -43,9 +31,9 @@ export type Story = typeof stories.$inferSelect;
 
 export const userInterests = pgTable("user_interests", {
   id: serial("id").primaryKey(),
-  sessionId: text("session_id").notNull(),
+  userId: text("user_id").notNull(),
   storyId: integer("story_id").notNull(),
-  action: text("action").notNull(), // view, like, bookmark, analyze
+  action: text("action").notNull(),
   createdAt: timestamp("created_at").default(sql`CURRENT_TIMESTAMP`).notNull(),
 });
 
@@ -58,7 +46,7 @@ export type UserInterest = typeof userInterests.$inferSelect;
 
 export const interestScores = pgTable("interest_scores", {
   id: serial("id").primaryKey(),
-  sessionId: text("session_id").notNull().unique(),
+  userId: text("user_id").notNull().unique(),
   tech: real("tech").default(0).notNull(),
   finance: real("finance").default(0).notNull(),
   startup: real("startup").default(0).notNull(),
@@ -81,7 +69,7 @@ export const companyOfferings = pgTable("company_offerings", {
   companyEmail: text("company_email").notNull(),
   companyLogo: text("company_logo"),
   companyWebsite: text("company_website"),
-  offeringType: text("offering_type").notNull(), // internship, course, program
+  offeringType: text("offering_type").notNull(),
   title: text("title").notNull(),
   description: text("description").notNull(),
   location: text("location"),
@@ -89,7 +77,7 @@ export const companyOfferings = pgTable("company_offerings", {
   careerFields: text("career_fields").array(),
   requirements: text("requirements"),
   applicationUrl: text("application_url"),
-  subscriptionTier: text("subscription_tier").notNull(), // monthly, annual
+  subscriptionTier: text("subscription_tier").notNull(),
   isActive: boolean("is_active").default(true).notNull(),
   createdAt: timestamp("created_at").default(sql`CURRENT_TIMESTAMP`).notNull(),
   expiresAt: timestamp("expires_at"),
@@ -105,7 +93,7 @@ export type CompanyOffering = typeof companyOfferings.$inferSelect;
 
 export const starterGuides = pgTable("starter_guides", {
   id: serial("id").primaryKey(),
-  sessionId: text("session_id").notNull(),
+  userId: text("user_id").notNull(),
   books: jsonb("books").notNull(),
   skills: jsonb("skills").notNull(),
   actions: jsonb("actions").notNull(),
