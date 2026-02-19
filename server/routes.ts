@@ -109,16 +109,29 @@ export async function registerRoutes(
     }
   });
 
-  // ─── Google Books API Proxy (public) ───
+  // ─── Books API (Open Library for search, curated data for recommendations) ───
   app.get("/api/books/search", async (req, res) => {
     try {
       const query = req.query.q as string;
       if (!query) return res.status(400).json({ error: "Query required" });
-      const url = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&maxResults=20&printType=books`;
+      const url = `https://openlibrary.org/search.json?q=${encodeURIComponent(query)}&limit=20&language=jpn`;
       const response = await fetch(url);
-      if (!response.ok) throw new Error(`Google Books error: ${response.status}`);
+      if (!response.ok) throw new Error(`Open Library error: ${response.status}`);
       const data = await response.json();
-      res.json(data);
+      const items = (data.docs || []).map((doc: any) => ({
+        id: `ol-${doc.key?.replace("/works/", "")}`,
+        volumeInfo: {
+          title: doc.title || "",
+          authors: doc.author_name || [],
+          description: doc.first_sentence?.join(" ") || "",
+          publishedDate: doc.first_publish_year?.toString() || "",
+          imageLinks: doc.cover_i
+            ? { thumbnail: `https://covers.openlibrary.org/b/id/${doc.cover_i}-M.jpg` }
+            : null,
+          categories: doc.subject?.slice(0, 3) || [],
+        },
+      }));
+      res.json({ items });
     } catch (e: any) {
       res.status(500).json({ error: e.message });
     }
@@ -126,38 +139,75 @@ export async function registerRoutes(
 
   app.get("/api/books/curated", async (_req, res) => {
     try {
-      const queries = [
-        "ゼロ・トゥ・ワン ピーター・ティール",
-        "7つの習慣 コヴィー",
-        "イシューからはじめよ 安宅和人",
-        "嫌われる勇気 岸見一郎",
-        "ファクトフルネス ハンス・ロスリング",
-        "HARD THINGS ベン・ホロウィッツ",
-        "思考の整理学 外山滋比古",
-        "金持ち父さん貧乏父さん ロバート・キヨサキ",
+      const curatedBookData = [
+        { id: "curated-1", volumeInfo: { title: "ゼロ・トゥ・ワン", subtitle: "君はゼロから何を生み出せるか", authors: ["ピーター・ティール", "ブレイク・マスターズ"], description: "「新しい何か」を創造する企業をどう立ち上げるか。ペイパル共同創業者が語る起業の哲学。", imageLinks: { thumbnail: "https://covers.openlibrary.org/b/isbn/9784140816585-M.jpg" }, categories: ["ビジネス"], publishedDate: "2014" } },
+        { id: "curated-2", volumeInfo: { title: "7つの習慣", subtitle: "人格主義の回復", authors: ["スティーブン・R・コヴィー"], description: "個人の成功と組織の発展に必要な7つの習慣を解説した、世界的ベストセラー。", imageLinks: { thumbnail: "https://covers.openlibrary.org/b/isbn/9784863940246-M.jpg" }, categories: ["自己啓発"], publishedDate: "1996" } },
+        { id: "curated-3", volumeInfo: { title: "イシューからはじめよ", subtitle: "知的生産の「シンプルな本質」", authors: ["安宅和人"], description: "本当に解くべき問題を見極めることが、生産性を劇的に上げる。マッキンゼー出身著者の思考法。", imageLinks: { thumbnail: "https://covers.openlibrary.org/b/isbn/9784862760852-M.jpg" }, categories: ["ビジネス"], publishedDate: "2010" } },
+        { id: "curated-4", volumeInfo: { title: "嫌われる勇気", subtitle: "自己啓発の源流「アドラー」の教え", authors: ["岸見一郎", "古賀史健"], description: "アドラー心理学をわかりやすく解説。対人関係の悩みを解消し、自分らしく生きるための指南書。", imageLinks: { thumbnail: "https://covers.openlibrary.org/b/isbn/9784478025819-M.jpg" }, categories: ["心理学"], publishedDate: "2013" } },
+        { id: "curated-5", volumeInfo: { title: "FACTFULNESS", subtitle: "10の思い込みを乗り越え、データを基に世界を正しく見る習慣", authors: ["ハンス・ロスリング"], description: "データに基づいて世界を正しく見る習慣を身につけるための一冊。思い込みを打ち破る。", imageLinks: { thumbnail: "https://covers.openlibrary.org/b/isbn/9784822289607-M.jpg" }, categories: ["教養"], publishedDate: "2019" } },
+        { id: "curated-6", volumeInfo: { title: "HARD THINGS", subtitle: "答えがない難問と困難にきみはどう立ち向かうか", authors: ["ベン・ホロウィッツ"], description: "シリコンバレーの伝説的起業家が語る、経営の最も困難な局面への対処法。", imageLinks: { thumbnail: "https://covers.openlibrary.org/b/isbn/9784822250850-M.jpg" }, categories: ["ビジネス"], publishedDate: "2015" } },
+        { id: "curated-7", volumeInfo: { title: "思考の整理学", subtitle: "", authors: ["外山滋比古"], description: "情報の洪水の中で、いかに自分の頭で考えるか。30年以上読み継がれる知的生産の名著。", imageLinks: { thumbnail: "https://covers.openlibrary.org/b/isbn/9784480020475-M.jpg" }, categories: ["教養"], publishedDate: "1986" } },
+        { id: "curated-8", volumeInfo: { title: "金持ち父さん貧乏父さん", subtitle: "アメリカの金持ちが教えてくれるお金の哲学", authors: ["ロバート・キヨサキ"], description: "お金の仕組みと資産形成の基本を教えてくれる、ファイナンシャルリテラシーの入門書。", imageLinks: { thumbnail: "https://covers.openlibrary.org/b/isbn/9784480863300-M.jpg" }, categories: ["マネー"], publishedDate: "2000" } },
       ];
-      const books = await Promise.all(
-        queries.map(async (q) => {
-          try {
-            const url = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}&maxResults=1&printType=books`;
-            const response = await fetch(url);
-            if (!response.ok) return null;
-            const data = await response.json();
-            return data.items?.[0] || null;
-          } catch {
-            return null;
-          }
-        })
-      );
-      res.json({ items: books.filter(Boolean) });
+      res.json({ items: curatedBookData });
     } catch (e: any) {
       res.status(500).json({ error: e.message });
     }
   });
 
+  const CURATED_BOOKS_MAP: Record<string, any> = {
+    "curated-1": { id: "curated-1", volumeInfo: { title: "ゼロ・トゥ・ワン", subtitle: "君はゼロから何を生み出せるか", authors: ["ピーター・ティール", "ブレイク・マスターズ"], description: "「賛成する人がほとんどいない、大切な真実はなんだろう？」——この問いから始まる本書は、PayPal共同創業者ピーター・ティールが語る起業哲学。競争を避け、独占を目指し、ゼロから新しい価値を生み出す方法を説く。スタンフォード大学での講義をもとに、テクノロジーとスタートアップの未来を描く一冊。", imageLinks: { thumbnail: "https://covers.openlibrary.org/b/isbn/9784140816585-M.jpg" }, categories: ["ビジネス"], publishedDate: "2014", pageCount: 256 } },
+    "curated-2": { id: "curated-2", volumeInfo: { title: "7つの習慣", subtitle: "人格主義の回復", authors: ["スティーブン・R・コヴィー"], description: "全世界4000万部を超えるベストセラー。人格主義に基づく7つの習慣を通じて、個人と組織の持続的な成功を実現する方法を解説。「主体的である」「終わりを思い描くことから始める」など、時代を超えて読み継がれる自己啓発の決定版。", imageLinks: { thumbnail: "https://covers.openlibrary.org/b/isbn/9784863940246-M.jpg" }, categories: ["自己啓発"], publishedDate: "1996", pageCount: 560 } },
+    "curated-3": { id: "curated-3", volumeInfo: { title: "イシューからはじめよ", subtitle: "知的生産の「シンプルな本質」", authors: ["安宅和人"], description: "マッキンゼー、Yahoo!を経てデータサイエンスの第一線で活躍する著者が、知的生産の本質を説く。「イシュー」＝本当に解くべき問題を見極めることが、仕事の生産性を劇的に上げるという核心的メッセージ。", imageLinks: { thumbnail: "https://covers.openlibrary.org/b/isbn/9784862760852-M.jpg" }, categories: ["ビジネス"], publishedDate: "2010", pageCount: 248 } },
+    "curated-4": { id: "curated-4", volumeInfo: { title: "嫌われる勇気", subtitle: "自己啓発の源流「アドラー」の教え", authors: ["岸見一郎", "古賀史健"], description: "哲学者と青年の対話形式で、アドラー心理学の核心に迫る。「すべての悩みは対人関係の悩みである」というアドラーの教えから、自分らしく生きる勇気を学ぶ。日本で300万部を超えたベストセラー。", imageLinks: { thumbnail: "https://covers.openlibrary.org/b/isbn/9784478025819-M.jpg" }, categories: ["心理学"], publishedDate: "2013", pageCount: 296 } },
+    "curated-5": { id: "curated-5", volumeInfo: { title: "FACTFULNESS", subtitle: "10の思い込みを乗り越え、データを基に世界を正しく見る習慣", authors: ["ハンス・ロスリング", "オーラ・ロスリング", "アンナ・ロスリング・ロンランド"], description: "世界は実はどんどん良くなっている——データに基づいて世界を正しく見るための10の思考習慣。TEDで話題の公衆衛生学者が、人類の思い込みを打ち破る。ビル・ゲイツ絶賛の一冊。", imageLinks: { thumbnail: "https://covers.openlibrary.org/b/isbn/9784822289607-M.jpg" }, categories: ["教養"], publishedDate: "2019", pageCount: 400 } },
+    "curated-6": { id: "curated-6", volumeInfo: { title: "HARD THINGS", subtitle: "答えがない難問と困難にきみはどう立ち向かうか", authors: ["ベン・ホロウィッツ"], description: "シリコンバレーの伝説的ベンチャーキャピタリストが語る、起業家が直面する最も困難な局面とその乗り越え方。会社が潰れそうなとき、社員を解雇しなければならないとき——教科書にない経営の現実を赤裸々に語る。", imageLinks: { thumbnail: "https://covers.openlibrary.org/b/isbn/9784822250850-M.jpg" }, categories: ["ビジネス"], publishedDate: "2015", pageCount: 416 } },
+    "curated-7": { id: "curated-7", volumeInfo: { title: "思考の整理学", subtitle: "", authors: ["外山滋比古"], description: "「もっと若い時に読んでいれば……」東大・京大で一番読まれた本。情報の洪水の中で、いかに自分の頭で考え、知識を整理し、新しいアイデアを生み出すか。30年以上読み継がれる知的生産の名著。", imageLinks: { thumbnail: "https://covers.openlibrary.org/b/isbn/9784480020475-M.jpg" }, categories: ["教養"], publishedDate: "1986", pageCount: 232 } },
+    "curated-8": { id: "curated-8", volumeInfo: { title: "金持ち父さん貧乏父さん", subtitle: "アメリカの金持ちが教えてくれるお金の哲学", authors: ["ロバート・キヨサキ"], description: "お金の仕組みと資産形成の基本を教えてくれる世界的ベストセラー。「金持ち父さん」と「貧乏父さん」の対比から、学校では教わらないファイナンシャルリテラシーを学ぶ。", imageLinks: { thumbnail: "https://covers.openlibrary.org/b/isbn/9784480863300-M.jpg" }, categories: ["マネー"], publishedDate: "2000", pageCount: 272 } },
+  };
+
   app.get("/api/books/:id", async (req, res) => {
     try {
-      const url = `https://www.googleapis.com/books/v1/volumes/${req.params.id}`;
+      const bookId = req.params.id;
+      if (CURATED_BOOKS_MAP[bookId]) {
+        return res.json(CURATED_BOOKS_MAP[bookId]);
+      }
+      if (bookId.startsWith("ol-")) {
+        const workId = bookId.replace("ol-", "");
+        const url = `https://openlibrary.org/works/${workId}.json`;
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(`Open Library error: ${response.status}`);
+        const work = await response.json();
+        let authorNames: string[] = [];
+        if (work.authors?.length) {
+          const authorPromises = work.authors.map(async (a: any) => {
+            try {
+              const authorKey = a.author?.key || a.key;
+              if (!authorKey) return null;
+              const authorRes = await fetch(`https://openlibrary.org${authorKey}.json`);
+              if (!authorRes.ok) return null;
+              const authorData = await authorRes.json();
+              return authorData.name || null;
+            } catch { return null; }
+          });
+          authorNames = (await Promise.all(authorPromises)).filter(Boolean);
+        }
+        const coverId = work.covers?.[0];
+        const description = typeof work.description === "string" ? work.description : work.description?.value || "";
+        res.json({
+          id: bookId,
+          volumeInfo: {
+            title: work.title || "",
+            authors: authorNames,
+            description,
+            publishedDate: work.first_publish_date || "",
+            imageLinks: coverId ? { thumbnail: `https://covers.openlibrary.org/b/id/${coverId}-M.jpg` } : null,
+            categories: work.subjects?.slice(0, 5) || [],
+          },
+        });
+        return;
+      }
+      const url = `https://www.googleapis.com/books/v1/volumes/${bookId}`;
       const response = await fetch(url);
       if (!response.ok) throw new Error(`Google Books error: ${response.status}`);
       const data = await response.json();
@@ -580,6 +630,32 @@ export async function registerRoutes(
       const { role, companyName } = req.body;
       const result = await storage.setUserRole({ userId, role, companyName });
       res.json(result);
+    } catch (e: any) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+
+  // ─── View History (requires login) ───
+  app.post("/api/view-history", isAuthenticated, async (req, res) => {
+    try {
+      const userId = getUserId(req);
+      const { contentType, contentId, title, thumbnail, metadata } = req.body;
+      if (!contentType || !contentId || !title) {
+        return res.status(400).json({ error: "contentType, contentId, and title are required" });
+      }
+      const result = await storage.trackView({ userId, contentType, contentId, title, thumbnail, metadata });
+      res.json(result);
+    } catch (e: any) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+
+  app.get("/api/view-history", isAuthenticated, async (req, res) => {
+    try {
+      const userId = getUserId(req);
+      const limit = parseInt(req.query.limit as string) || 20;
+      const history = await storage.getViewHistory(userId, limit);
+      res.json(history);
     } catch (e: any) {
       res.status(500).json({ error: e.message });
     }

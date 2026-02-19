@@ -10,6 +10,7 @@ import { useTheme } from "@/components/theme-provider";
 import { Button } from "@/components/ui/button";
 import { Sun, Moon } from "lucide-react";
 import Landing from "@/pages/landing";
+import Home from "@/pages/home";
 import Explore from "@/pages/explore";
 import StoryDetail from "@/pages/story-detail";
 import BookDetail from "@/pages/book-detail";
@@ -24,6 +25,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Landing} />
+      <Route path="/home" component={Home} />
       <Route path="/explore" component={Explore} />
       <Route path="/story/:tmdbId" component={StoryDetail} />
       <Route path="/book/:bookId" component={BookDetail} />

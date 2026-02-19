@@ -19,14 +19,14 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Compass, Film, Building2, Sparkles, Calendar, Sun, Moon, Home, LogIn, LogOut, User } from "lucide-react";
 
 const userNavItems = [
-  { title: "ホーム", url: "/", icon: Home },
+  { title: "ホーム", url: "/home", icon: Home },
   { title: "探索する", url: "/explore", icon: Film },
   { title: "おすすめ", url: "/recommendations", icon: Sparkles },
   { title: "90日ガイド", url: "/guide", icon: Calendar },
 ];
 
 const companyNavItems = [
-  { title: "ホーム", url: "/", icon: Home },
+  { title: "ホーム", url: "/home", icon: Home },
   { title: "掲載を登録", url: "/company/register", icon: Building2 },
 ];
 
