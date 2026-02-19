@@ -4,7 +4,8 @@ import {
   type InterestScore, type InsertInterestScore,
   type CompanyOffering, type InsertCompanyOffering,
   type StarterGuide, type InsertStarterGuide,
-  stories, userInterests, interestScores, companyOfferings, starterGuides,
+  type UserRole, type InsertUserRole,
+  stories, userInterests, interestScores, companyOfferings, starterGuides, userRoles,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, ilike, sql } from "drizzle-orm";
@@ -30,6 +31,9 @@ export interface IStorage {
 
   getStarterGuide(userId: string): Promise<StarterGuide | undefined>;
   createStarterGuide(guide: InsertStarterGuide): Promise<StarterGuide>;
+
+  getUserRole(userId: string): Promise<UserRole | undefined>;
+  setUserRole(role: InsertUserRole): Promise<UserRole>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -131,6 +135,25 @@ export class DatabaseStorage implements IStorage {
   async createStarterGuide(guide: InsertStarterGuide): Promise<StarterGuide> {
     const [created] = await db.insert(starterGuides).values(guide).returning();
     return created;
+  }
+
+  async getUserRole(userId: string): Promise<UserRole | undefined> {
+    const [role] = await db.select().from(userRoles).where(eq(userRoles.userId, userId));
+    return role;
+  }
+
+  async setUserRole(role: InsertUserRole): Promise<UserRole> {
+    const [result] = await db.insert(userRoles)
+      .values(role)
+      .onConflictDoUpdate({
+        target: userRoles.userId,
+        set: {
+          role: role.role,
+          companyName: role.companyName,
+        },
+      })
+      .returning();
+    return result;
   }
 }
 

@@ -108,5 +108,20 @@ export const insertStarterGuideSchema = createInsertSchema(starterGuides).omit({
 export type InsertStarterGuide = z.infer<typeof insertStarterGuideSchema>;
 export type StarterGuide = typeof starterGuides.$inferSelect;
 
+export const userRoles = pgTable("user_roles", {
+  id: serial("id").primaryKey(),
+  userId: text("user_id").notNull().unique(),
+  role: text("role").notNull().default("user"),
+  companyName: text("company_name"),
+  createdAt: timestamp("created_at").default(sql`CURRENT_TIMESTAMP`).notNull(),
+});
+
+export const insertUserRoleSchema = createInsertSchema(userRoles).omit({
+  id: true,
+  createdAt: true,
+});
+export type InsertUserRole = z.infer<typeof insertUserRoleSchema>;
+export type UserRole = typeof userRoles.$inferSelect;
+
 export { conversations, messages } from "./models/chat";
 export type { Conversation, Message } from "./models/chat";

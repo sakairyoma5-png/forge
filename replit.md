@@ -4,13 +4,13 @@
 Forge is a career discovery platform that bridges stories (movies, books, real people) to real career opportunities. Users explore content they're drawn to, and AI analyzes their interests to recommend relevant internships, courses, and programs. Companies can self-register their offerings through a subscription-based system.
 
 ## Recent Changes
-- 2026-02-19: Added login button to landing page hero section
-- 2026-02-19: Landing page now shows curated business/career movies instead of random trending
-- 2026-02-19: AI analysis now extracts and displays occupations from movies/books
-- 2026-02-19: Added Google Books API integration with book search, curated books, and book detail pages
-- 2026-02-19: Explore page now has movie/book tabs for browsing both content types
-- 2026-02-18: Replit Auth integration (Google, GitHub, Apple, email/password)
-- 2026-02-18: Database migrated from sessionId to userId for authenticated user data
+- 2026-02-19: Occupation detail page with AI analysis (skills, qualifications, schools, companies, salary)
+- 2026-02-19: Clickable occupations in movie/book/person detail pages → occupation detail
+- 2026-02-19: Wikipedia API integration for real people (search, curated, detail page with AI analysis)
+- 2026-02-19: Landing page login split into "ログイン" (user) and "企業ログイン" (company)
+- 2026-02-19: User role management (user_roles table) with role-aware sidebar navigation
+- 2026-02-19: Company registration auto-sets user role to "company"
+- 2026-02-19: Explore page now has 3 tabs: movies, books, people
 - 2026-02-18: Initial build with all core features, full Japanese localization
 
 ## User Preferences
@@ -44,10 +44,12 @@ Forge is a career discovery platform that bridges stories (movies, books, real p
 - `client/src/lib/tmdb.ts` - TMDb image URL helpers
 
 ### Pages
-- `/` - Landing page with cinematic hero, login button, curated career movies
-- `/explore` - Movie/book browsing with tabs and search
-- `/story/:tmdbId` - Movie detail with AI career analysis + occupations
-- `/book/:bookId` - Book detail with AI career analysis + occupations
+- `/` - Landing page with cinematic hero, user/company login split, curated career movies
+- `/explore` - Movie/book/people browsing with tabs and search
+- `/story/:tmdbId` - Movie detail with AI career analysis + clickable occupations
+- `/book/:bookId` - Book detail with AI career analysis + clickable occupations
+- `/person/:pageId` - Person detail (Wikipedia) with AI career analysis + clickable occupations
+- `/occupation/:nameJa/:name` - Occupation detail with AI-generated career guidance
 - `/company/register` - Company registration portal
 - `/recommendations` - AI-matched opportunity feed (login required)
 - `/guide` - 90-day personalized starter guide (login required)
@@ -60,11 +62,18 @@ Forge is a career discovery platform that bridges stories (movies, books, real p
 - `GET /api/books/curated` - Curated business/career books
 - `GET /api/books/search?q=` - Book search
 - `GET /api/books/:id` - Book details
+- `GET /api/people/curated` - Curated business leaders
+- `GET /api/people/search?q=` - People search (Wikipedia)
+- `GET /api/people/:pageId` - Person details (Wikipedia)
 - `POST /api/stories/import-tmdb` - Import movie to DB
 - `POST /api/analyze-story` - AI career analysis for movies (login required)
 - `POST /api/analyze-book` - AI career analysis for books (login required)
+- `POST /api/analyze-person` - AI career analysis for people (login required)
+- `POST /api/analyze-occupation` - AI occupation detail (login required)
+- `GET /api/user-role` - Get user role (login required)
+- `POST /api/user-role` - Set user role (login required)
 - `GET /api/interest-scores` - User interest scores (login required)
-- `POST /api/offerings` - Register company offering
+- `POST /api/offerings` - Register company offering (auto-sets company role)
 - `GET /api/recommendations` - Matched recommendations (login required)
 - `POST /api/starter-guide` - Generate 90-day guide (login required)
 - `GET /api/starter-guide` - Get existing guide (login required)
