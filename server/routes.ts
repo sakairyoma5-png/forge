@@ -76,6 +76,96 @@ export async function registerRoutes(
     }
   });
 
+  const CURATED_MOVIE_IDS = [
+    210577,  // マネーボール (Moneyball)
+    106646,  // ウルフ・オブ・ウォールストリート (The Wolf of Wall Street)
+    64682,   // 華麗なるギャツビー (The Great Gatsby 2013)
+    27205,   // インセプション (Inception)
+    72105,   // ソーシャル・ネットワーク (The Social Network)
+    70160,   // マージン・コール (Margin Call)
+    318846,  // ビッグ・ショート (The Big Short)
+    157336,  // インターステラー (Interstellar)
+    19404,   // プラダを着た悪魔 (The Devil Wears Prada)
+    142061,  // マダム・イン・ニューヨーク (English Vinglish)
+    508947,  // マイ・インターン (The Intern)
+    334541,  // マンチェスター・バイ・ザ・シー (Manchester by the Sea)
+  ];
+
+  app.get("/api/tmdb/curated", async (_req, res) => {
+    try {
+      const movies = await Promise.all(
+        CURATED_MOVIE_IDS.map(async (id) => {
+          try {
+            return await tmdbFetch(`/movie/${id}`);
+          } catch {
+            return null;
+          }
+        })
+      );
+      res.json({ results: movies.filter(Boolean) });
+    } catch (e: any) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+
+  // ─── Google Books API Proxy (public) ───
+  app.get("/api/books/search", async (req, res) => {
+    try {
+      const query = req.query.q as string;
+      if (!query) return res.status(400).json({ error: "Query required" });
+      const url = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&maxResults=20&printType=books`;
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`Google Books error: ${response.status}`);
+      const data = await response.json();
+      res.json(data);
+    } catch (e: any) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+
+  app.get("/api/books/curated", async (_req, res) => {
+    try {
+      const queries = [
+        "ゼロ・トゥ・ワン ピーター・ティール",
+        "7つの習慣 コヴィー",
+        "イシューからはじめよ 安宅和人",
+        "嫌われる勇気 岸見一郎",
+        "ファクトフルネス ハンス・ロスリング",
+        "HARD THINGS ベン・ホロウィッツ",
+        "思考の整理学 外山滋比古",
+        "金持ち父さん貧乏父さん ロバート・キヨサキ",
+      ];
+      const books = await Promise.all(
+        queries.map(async (q) => {
+          try {
+            const url = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}&maxResults=1&printType=books`;
+            const response = await fetch(url);
+            if (!response.ok) return null;
+            const data = await response.json();
+            return data.items?.[0] || null;
+          } catch {
+            return null;
+          }
+        })
+      );
+      res.json({ items: books.filter(Boolean) });
+    } catch (e: any) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+
+  app.get("/api/books/:id", async (req, res) => {
+    try {
+      const url = `https://www.googleapis.com/books/v1/volumes/${req.params.id}`;
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`Google Books error: ${response.status}`);
+      const data = await response.json();
+      res.json(data);
+    } catch (e: any) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+
   // ─── Stories (public) ───
   app.get("/api/stories", async (req, res) => {
     try {
@@ -156,9 +246,10 @@ export async function registerRoutes(
         messages: [
           {
             role: "system",
-            content: `You are a career discovery assistant for "Forge" - a platform that connects stories (movies, books, real people) to real career opportunities. Analyze the given story and identify career paths, industries, and skills that someone drawn to this story might be interested in. Be specific and actionable. Format your response as JSON with these fields:
-            - analysis: A compelling 2-3 paragraph narrative connecting the story themes to career opportunities
+            content: `You are a career discovery assistant for "Forge" - a Japanese platform that connects stories (movies, books, real people) to real career opportunities. Analyze the given story and identify career paths, industries, skills, and occupations that appear in or are related to the story. Be specific and actionable. Respond in Japanese. Format your response as JSON with these fields:
+            - analysis: A compelling 2-3 paragraph narrative (in Japanese) connecting the story themes to career opportunities
             - careerTags: Array of career fields (from: tech, finance, startup, creative, leadership, social, engineering, healthcare, law, education, media, consulting)
+            - occupations: Array of 3-6 objects with {name, nameJa, description, relevance} where name is the English occupation name, nameJa is the Japanese name, description is a brief Japanese explanation of what this occupation does, and relevance is a Japanese sentence explaining how this occupation relates to the story
             - interestScores: Object with scores 0-1 for: tech, finance, startup, creative, leadership, social`
           },
           {
@@ -167,7 +258,7 @@ export async function registerRoutes(
           }
         ],
         response_format: { type: "json_object" },
-        max_tokens: 1000,
+        max_tokens: 1500,
       });
 
       const result = JSON.parse(response.choices[0]?.message?.content || "{}");
@@ -204,9 +295,70 @@ export async function registerRoutes(
         await storage.trackInterest({ userId, storyId, action: "analyze" });
       }
 
-      res.json({ analysis: result.analysis, careerTags: result.careerTags });
+      res.json({ analysis: result.analysis, careerTags: result.careerTags, occupations: result.occupations || [] });
     } catch (e: any) {
       console.error("AI analysis error:", e);
+      res.status(500).json({ error: e.message });
+    }
+  });
+
+  // ─── AI Book Analysis (requires login) ───
+  app.post("/api/analyze-book", isAuthenticated, async (req, res) => {
+    try {
+      const userId = getUserId(req);
+      const { bookId, title, authors, description, categories } = req.body;
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o-mini",
+        messages: [
+          {
+            role: "system",
+            content: `You are a career discovery assistant for "Forge" - a Japanese platform that connects stories (movies, books, real people) to real career opportunities. Analyze the given book and identify career paths, industries, skills, and occupations that are related to the book's themes. Be specific and actionable. Respond in Japanese. Format your response as JSON with these fields:
+            - analysis: A compelling 2-3 paragraph narrative (in Japanese) connecting the book's themes to career opportunities
+            - careerTags: Array of career fields (from: tech, finance, startup, creative, leadership, social, engineering, healthcare, law, education, media, consulting)
+            - occupations: Array of 3-6 objects with {name, nameJa, description, relevance} where name is the English occupation name, nameJa is the Japanese name, description is a brief Japanese explanation of what this occupation does, and relevance is a Japanese sentence explaining how this occupation relates to the book
+            - interestScores: Object with scores 0-1 for: tech, finance, startup, creative, leadership, social`
+          },
+          {
+            role: "user",
+            content: `Book: "${title}"\nAuthors: ${authors || "Unknown"}\nCategories: ${categories?.join(", ") || "N/A"}\nDescription: ${description || "No description available"}`
+          }
+        ],
+        response_format: { type: "json_object" },
+        max_tokens: 1500,
+      });
+
+      const result = JSON.parse(response.choices[0]?.message?.content || "{}");
+
+      if (userId && result.interestScores) {
+        const currentScores = await storage.getInterestScores(userId);
+        const scores = result.interestScores;
+        if (currentScores) {
+          await storage.upsertInterestScores({
+            userId,
+            tech: Math.min(1, (currentScores.tech + (scores.tech || 0)) / 2),
+            finance: Math.min(1, (currentScores.finance + (scores.finance || 0)) / 2),
+            startup: Math.min(1, (currentScores.startup + (scores.startup || 0)) / 2),
+            creative: Math.min(1, (currentScores.creative + (scores.creative || 0)) / 2),
+            leadership: Math.min(1, (currentScores.leadership + (scores.leadership || 0)) / 2),
+            social: Math.min(1, (currentScores.social + (scores.social || 0)) / 2),
+          });
+        } else {
+          await storage.upsertInterestScores({
+            userId,
+            tech: scores.tech || 0,
+            finance: scores.finance || 0,
+            startup: scores.startup || 0,
+            creative: scores.creative || 0,
+            leadership: scores.leadership || 0,
+            social: scores.social || 0,
+          });
+        }
+      }
+
+      res.json({ analysis: result.analysis, careerTags: result.careerTags, occupations: result.occupations || [] });
+    } catch (e: any) {
+      console.error("Book analysis error:", e);
       res.status(500).json({ error: e.message });
     }
   });
