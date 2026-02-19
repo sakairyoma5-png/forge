@@ -4,14 +4,18 @@
 Forge is a career discovery platform that bridges stories (movies, books, real people) to real career opportunities. Users explore content they're drawn to, and AI analyzes their interests to recommend relevant internships, courses, and programs. Companies can self-register their offerings through a subscription-based system.
 
 ## Recent Changes
+- 2026-02-19: TMDb API全リクエストにlanguage=ja-JPを追加（あらすじ・タイトル・ジャンル日本語化）
+- 2026-02-19: ランディングページに映画・書籍・人物の3セクション追加
 - 2026-02-19: Occupation detail page with AI analysis (skills, qualifications, schools, companies, salary)
 - 2026-02-19: Clickable occupations in movie/book/person detail pages → occupation detail
 - 2026-02-19: Wikipedia API integration for real people (search, curated, detail page with AI analysis)
-- 2026-02-19: Landing page login split into "ログイン" (user) and "企業ログイン" (company)
 - 2026-02-19: User role management (user_roles table) with role-aware sidebar navigation
-- 2026-02-19: Company registration auto-sets user role to "company"
 - 2026-02-19: Explore page now has 3 tabs: movies, books, people
 - 2026-02-18: Initial build with all core features, full Japanese localization
+
+## Future Plans
+- 職業詳細ページの「関連するスクール」「関連する企業」は、将来的に課金企業のみを表示する予定
+  - offerings テーブルの careerFields と職業名を照合し、アクティブな掲載のみを返す仕組みに変更
 
 ## User Preferences
 - Project name: "Forge"

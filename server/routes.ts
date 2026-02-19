@@ -14,6 +14,7 @@ const TMDB_BASE = "https://api.themoviedb.org/3";
 async function tmdbFetch(path: string, params: Record<string, string> = {}) {
   const token = (process.env.TMDB_API_TOKEN || "").trim();
   const url = new URL(`${TMDB_BASE}${path}`);
+  if (!params.language) url.searchParams.set("language", "ja-JP");
   Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
   const res = await fetch(url.toString(), {
     headers: {
@@ -364,6 +365,8 @@ export async function registerRoutes(
   });
 
   // ─── AI Occupation Detail (requires login) ───
+  // TODO: 将来的には relatedSchools / relatedCompanies に課金企業・スクールのみを表示する。
+  // offerings テーブルの careerFields と職業名を照合し、アクティブな掲載のみを返す仕組みに変更予定。
   app.post("/api/analyze-occupation", isAuthenticated, async (req, res) => {
     try {
       const { nameJa, name } = req.body;
