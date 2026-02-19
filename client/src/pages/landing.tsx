@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { posterUrl, backdropUrl } from "@/lib/tmdb";
 import { useAuth } from "@/hooks/use-auth";
 import { motion } from "framer-motion";
-import { ArrowRight, Sparkles, Building2, BookOpen, Compass, TrendingUp, Film, Sun, Moon, LogIn } from "lucide-react";
+import { ArrowRight, Sparkles, Building2, BookOpen, Compass, TrendingUp, Film, Sun, Moon, LogIn, Users } from "lucide-react";
 import { useTheme } from "@/components/theme-provider";
 
 export default function Landing() {
@@ -17,8 +17,18 @@ export default function Landing() {
     queryKey: ["/api/tmdb/curated"],
   });
 
+  const { data: curatedBooks } = useQuery<any>({
+    queryKey: ["/api/books/curated"],
+  });
+
+  const { data: curatedPeople } = useQuery<any>({
+    queryKey: ["/api/people/curated"],
+  });
+
   const movies = curated?.results?.slice(0, 6) || [];
   const heroMovie = curated?.results?.[0];
+  const books = curatedBooks?.items?.slice(0, 6) || [];
+  const people = curatedPeople?.results?.slice(0, 6) || [];
 
   return (
     <div className="min-h-screen">
@@ -114,11 +124,14 @@ export default function Landing() {
           <div className="mb-20">
             <div className="flex items-center justify-between gap-4 mb-8 flex-wrap">
               <div>
-                <h2 className="font-serif text-3xl font-bold mb-2">キャリアに効く映画</h2>
+                <div className="flex items-center gap-2 mb-2">
+                  <Film className="w-5 h-5 text-primary" />
+                  <h2 className="font-serif text-3xl font-bold">キャリアに効く映画</h2>
+                </div>
                 <p className="text-muted-foreground">ビジネス・キャリアのヒントが詰まった厳選作品</p>
               </div>
               <Link href="/explore">
-                <Button variant="outline" data-testid="button-view-all">
+                <Button variant="outline" data-testid="button-view-all-movies">
                   すべて見る <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
               </Link>
@@ -151,6 +164,116 @@ export default function Landing() {
                       <h3 className="text-sm font-medium truncate">{movie.title}</h3>
                       <p className="text-xs text-muted-foreground">
                         {movie.release_date?.split("-")[0]}
+                      </p>
+                    </div>
+                  </Link>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {books.length > 0 && (
+          <div className="mb-20">
+            <div className="flex items-center justify-between gap-4 mb-8 flex-wrap">
+              <div>
+                <div className="flex items-center gap-2 mb-2">
+                  <BookOpen className="w-5 h-5 text-primary" />
+                  <h2 className="font-serif text-3xl font-bold">キャリアに効く書籍</h2>
+                </div>
+                <p className="text-muted-foreground">思考力・ビジネス力を磨く名著たち</p>
+              </div>
+              <Link href="/explore">
+                <Button variant="outline" data-testid="button-view-all-books">
+                  すべて見る <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+              {books.map((book: any, i: number) => {
+                const info = book.volumeInfo;
+                const thumbnail = info?.imageLinks?.thumbnail || info?.imageLinks?.smallThumbnail;
+                return (
+                  <motion.div
+                    key={book.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: i * 0.08 }}
+                  >
+                    <Link href={`/book/${book.id}`}>
+                      <div className="group cursor-pointer" data-testid={`card-book-${book.id}`}>
+                        <div className="aspect-[2/3] rounded-md overflow-hidden mb-2">
+                          {thumbnail ? (
+                            <img
+                              src={thumbnail.replace("http:", "https:")}
+                              alt={info?.title}
+                              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                              loading="lazy"
+                            />
+                          ) : (
+                            <div className="w-full h-full bg-muted flex items-center justify-center">
+                              <BookOpen className="w-8 h-8 text-muted-foreground" />
+                            </div>
+                          )}
+                        </div>
+                        <h3 className="text-sm font-medium truncate">{info?.title}</h3>
+                        <p className="text-xs text-muted-foreground truncate">
+                          {info?.authors?.join(", ")}
+                        </p>
+                      </div>
+                    </Link>
+                  </motion.div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {people.length > 0 && (
+          <div className="mb-20">
+            <div className="flex items-center justify-between gap-4 mb-8 flex-wrap">
+              <div>
+                <div className="flex items-center gap-2 mb-2">
+                  <Users className="w-5 h-5 text-primary" />
+                  <h2 className="font-serif text-3xl font-bold">注目のビジネスリーダー</h2>
+                </div>
+                <p className="text-muted-foreground">時代を切り拓いた起業家・経営者たち</p>
+              </div>
+              <Link href="/explore">
+                <Button variant="outline" data-testid="button-view-all-people">
+                  すべて見る <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+              {people.map((person: any, i: number) => (
+                <motion.div
+                  key={person.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.08 }}
+                >
+                  <Link href={`/person/${person.id}`}>
+                    <div className="group cursor-pointer" data-testid={`card-person-${person.id}`}>
+                      <div className="aspect-[1/1] rounded-md overflow-hidden mb-2">
+                        {person.thumbnail ? (
+                          <img
+                            src={person.thumbnail}
+                            alt={person.title}
+                            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                            loading="lazy"
+                          />
+                        ) : (
+                          <div className="w-full h-full bg-muted flex items-center justify-center">
+                            <Users className="w-8 h-8 text-muted-foreground" />
+                          </div>
+                        )}
+                      </div>
+                      <h3 className="text-sm font-medium truncate">{person.title}</h3>
+                      <p className="text-xs text-muted-foreground truncate">
+                        {person.description}
                       </p>
                     </div>
                   </Link>
