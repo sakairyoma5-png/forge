@@ -123,5 +123,23 @@ export const insertUserRoleSchema = createInsertSchema(userRoles).omit({
 export type InsertUserRole = z.infer<typeof insertUserRoleSchema>;
 export type UserRole = typeof userRoles.$inferSelect;
 
+export const viewHistory = pgTable("view_history", {
+  id: serial("id").primaryKey(),
+  userId: text("user_id").notNull(),
+  contentType: text("content_type").notNull(),
+  contentId: text("content_id").notNull(),
+  title: text("title").notNull(),
+  thumbnail: text("thumbnail"),
+  metadata: jsonb("metadata"),
+  viewedAt: timestamp("viewed_at").default(sql`CURRENT_TIMESTAMP`).notNull(),
+});
+
+export const insertViewHistorySchema = createInsertSchema(viewHistory).omit({
+  id: true,
+  viewedAt: true,
+});
+export type InsertViewHistory = z.infer<typeof insertViewHistorySchema>;
+export type ViewHistory = typeof viewHistory.$inferSelect;
+
 export { conversations, messages } from "./models/chat";
 export type { Conversation, Message } from "./models/chat";

@@ -9,6 +9,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/use-auth";
 import { motion } from "framer-motion";
 import { Sparkles, Star, Clock, BookOpen, Loader2, LogIn, Briefcase } from "lucide-react";
+import { useTrackView } from "@/hooks/use-track-view";
 
 export default function StoryDetail() {
   const [, params] = useRoute("/story/:tmdbId");
@@ -19,6 +20,8 @@ export default function StoryDetail() {
     queryKey: ["/api/tmdb/movie", tmdbId],
     enabled: !!tmdbId,
   });
+
+  useTrackView("movie", tmdbId, movie?.title, movie?.poster_path ? `https://image.tmdb.org/t/p/w185${movie.poster_path}` : null);
 
   const importMutation = useMutation({
     mutationFn: async () => {

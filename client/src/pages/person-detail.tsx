@@ -11,6 +11,7 @@ import {
   Sparkles, Loader2, LogIn, ExternalLink, Briefcase, BookOpen,
   User, Lightbulb
 } from "lucide-react";
+import { useTrackView } from "@/hooks/use-track-view";
 
 export default function PersonDetail() {
   const [, params] = useRoute("/person/:pageId");
@@ -26,6 +27,8 @@ export default function PersonDetail() {
     },
     enabled: !!pageId,
   });
+
+  useTrackView("person", pageId, person?.title, person?.thumbnail);
 
   const analyzeMutation = useMutation({
     mutationFn: async () => {

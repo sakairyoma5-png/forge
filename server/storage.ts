@@ -5,7 +5,8 @@ import {
   type CompanyOffering, type InsertCompanyOffering,
   type StarterGuide, type InsertStarterGuide,
   type UserRole, type InsertUserRole,
-  stories, userInterests, interestScores, companyOfferings, starterGuides, userRoles,
+  type ViewHistory, type InsertViewHistory,
+  stories, userInterests, interestScores, companyOfferings, starterGuides, userRoles, viewHistory,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, ilike, sql } from "drizzle-orm";
@@ -34,6 +35,9 @@ export interface IStorage {
 
   getUserRole(userId: string): Promise<UserRole | undefined>;
   setUserRole(role: InsertUserRole): Promise<UserRole>;
+
+  trackView(view: InsertViewHistory): Promise<ViewHistory>;
+  getViewHistory(userId: string, limit?: number): Promise<ViewHistory[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -154,6 +158,18 @@ export class DatabaseStorage implements IStorage {
       })
       .returning();
     return result;
+  }
+
+  async trackView(view: InsertViewHistory): Promise<ViewHistory> {
+    const [created] = await db.insert(viewHistory).values(view).returning();
+    return created;
+  }
+
+  async getViewHistory(userId: string, limit = 20): Promise<ViewHistory[]> {
+    return db.select().from(viewHistory)
+      .where(eq(viewHistory.userId, userId))
+      .orderBy(desc(viewHistory.viewedAt))
+      .limit(limit);
   }
 }
 

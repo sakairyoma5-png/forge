@@ -8,6 +8,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/use-auth";
 import { motion } from "framer-motion";
 import { Sparkles, BookOpen, Loader2, LogIn, ExternalLink, Briefcase, Calendar, User } from "lucide-react";
+import { useTrackView } from "@/hooks/use-track-view";
 
 export default function BookDetail() {
   const [, params] = useRoute("/book/:bookId");
@@ -23,6 +24,10 @@ export default function BookDetail() {
     },
     enabled: !!bookId,
   });
+
+  const info = book?.volumeInfo || {};
+  const thumbnail = info?.imageLinks?.thumbnail || info?.imageLinks?.smallThumbnail;
+  useTrackView("book", bookId, info?.title, thumbnail?.replace("http:", "https:"));
 
   const analyzeMutation = useMutation({
     mutationFn: async () => {
@@ -61,9 +66,6 @@ export default function BookDetail() {
   }
 
   if (!book) return null;
-
-  const info = book.volumeInfo || {};
-  const thumbnail = info.imageLinks?.thumbnail || info.imageLinks?.smallThumbnail;
 
   return (
     <div className="max-w-4xl mx-auto px-6 py-8">
