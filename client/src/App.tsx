@@ -13,6 +13,8 @@ import Landing from "@/pages/landing";
 import Explore from "@/pages/explore";
 import StoryDetail from "@/pages/story-detail";
 import BookDetail from "@/pages/book-detail";
+import PersonDetail from "@/pages/person-detail";
+import OccupationDetail from "@/pages/occupation-detail";
 import CompanyRegister from "@/pages/company-register";
 import Recommendations from "@/pages/recommendations";
 import StarterGuidePage from "@/pages/starter-guide";
@@ -25,6 +27,8 @@ function Router() {
       <Route path="/explore" component={Explore} />
       <Route path="/story/:tmdbId" component={StoryDetail} />
       <Route path="/book/:bookId" component={BookDetail} />
+      <Route path="/person/:pageId" component={PersonDetail} />
+      <Route path="/occupation/:nameJa/:name" component={OccupationDetail} />
       <Route path="/company/register" component={CompanyRegister} />
       <Route path="/recommendations" component={Recommendations} />
       <Route path="/guide" component={StarterGuidePage} />

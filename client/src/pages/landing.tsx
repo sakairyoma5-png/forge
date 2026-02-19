@@ -68,12 +68,6 @@ export default function Landing() {
                   探索をはじめる
                 </Button>
               </Link>
-              <Link href="/company/register">
-                <Button size="lg" variant="outline" className="text-white backdrop-blur-sm bg-white/10 border-white/20" data-testid="button-company-register">
-                  <Building2 className="w-4 h-4 mr-2" />
-                  企業として登録する
-                </Button>
-              </Link>
             </div>
           </motion.div>
         </div>
@@ -94,7 +88,7 @@ export default function Landing() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-20">
           {[
-            { icon: Film, title: "物語を探索する", desc: "心に響く映画、書籍、実話を自由にブラウズしましょう。" },
+            { icon: Film, title: "物語を探索する", desc: "心に響く映画、書籍、実在の人物を自由にブラウズしましょう。" },
             { icon: Sparkles, title: "AIが分析する", desc: "AIがあなたの興味を読み取り、キャリア分野や業界にマッピングします。" },
             { icon: TrendingUp, title: "道を発見する", desc: "あなたのプロフィールに合ったインターンシップ、コース、プログラムが見つかります。" },
           ].map((item, i) => (

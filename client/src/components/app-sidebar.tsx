@@ -13,25 +13,35 @@ import {
 } from "@/components/ui/sidebar";
 import { useTheme } from "@/components/theme-provider";
 import { useAuth } from "@/hooks/use-auth";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Compass, Film, Building2, Sparkles, Calendar, Sun, Moon, Home, LogIn, LogOut } from "lucide-react";
+import { Compass, Film, Building2, Sparkles, Calendar, Sun, Moon, Home, LogIn, LogOut, User } from "lucide-react";
 
-const navItems = [
+const userNavItems = [
   { title: "ホーム", url: "/", icon: Home },
   { title: "探索する", url: "/explore", icon: Film },
   { title: "おすすめ", url: "/recommendations", icon: Sparkles },
   { title: "90日ガイド", url: "/guide", icon: Calendar },
 ];
 
-const companyItems = [
-  { title: "企業登録", url: "/company/register", icon: Building2 },
+const companyNavItems = [
+  { title: "ホーム", url: "/", icon: Home },
+  { title: "掲載を登録", url: "/company/register", icon: Building2 },
 ];
 
 export function AppSidebar() {
   const [location] = useLocation();
   const { theme, toggleTheme } = useTheme();
   const { user, isAuthenticated, isLoading } = useAuth();
+
+  const { data: userRole } = useQuery<any>({
+    queryKey: ["/api/user-role"],
+    enabled: isAuthenticated,
+  });
+
+  const isCompany = userRole?.role === "company";
+  const navItems = isCompany ? companyNavItems : userNavItems;
 
   const displayName = user?.firstName
     ? `${user.firstName}${user.lastName ? ` ${user.lastName}` : ""}`
@@ -53,7 +63,7 @@ export function AppSidebar() {
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>発見する</SidebarGroupLabel>
+          <SidebarGroupLabel>{isCompany ? "企業メニュー" : "発見する"}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {navItems.map((item) => (
@@ -73,27 +83,27 @@ export function AppSidebar() {
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
-        <SidebarGroup>
-          <SidebarGroupLabel>企業向け</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {companyItems.map((item) => (
-                <SidebarMenuItem key={item.title}>
+        {!isCompany && (
+          <SidebarGroup>
+            <SidebarGroupLabel>企業の方へ</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <SidebarMenuItem>
                   <SidebarMenuButton
                     asChild
-                    isActive={location === item.url}
-                    data-testid={`link-nav-company-register`}
+                    isActive={location === "/company/register"}
+                    data-testid="link-nav-company-register"
                   >
-                    <Link href={item.url}>
-                      <item.icon className="w-4 h-4" />
-                      <span>{item.title}</span>
+                    <Link href="/company/register">
+                      <Building2 className="w-4 h-4" />
+                      <span>企業登録</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
       </SidebarContent>
       <SidebarFooter className="p-4 space-y-3">
         {!isLoading && (
@@ -106,6 +116,11 @@ export function AppSidebar() {
                 </Avatar>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium truncate" data-testid="text-user-name">{displayName}</p>
+                  {isCompany && (
+                    <p className="text-xs text-muted-foreground truncate" data-testid="text-user-role">
+                      {userRole?.companyName || "企業アカウント"}
+                    </p>
+                  )}
                 </div>
               </div>
               <a href="/api/logout">
@@ -116,12 +131,14 @@ export function AppSidebar() {
               </a>
             </div>
           ) : (
-            <a href="/api/login">
-              <Button variant="default" size="sm" className="w-full" data-testid="button-login">
-                <LogIn className="w-4 h-4 mr-2" />
-                ログイン
-              </Button>
-            </a>
+            <div className="space-y-2">
+              <a href="/api/login">
+                <Button variant="default" size="sm" className="w-full" data-testid="button-login">
+                  <LogIn className="w-4 h-4 mr-2" />
+                  ログイン
+                </Button>
+              </a>
+            </div>
           )
         )}
         <Button

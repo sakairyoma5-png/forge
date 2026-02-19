@@ -164,14 +164,19 @@ export default function StoryDetail() {
                     </div>
                     <div className="space-y-4">
                       {analysis.occupations.map((occ: any, idx: number) => (
-                        <div key={idx} className="border-l-2 border-primary/30 pl-4" data-testid={`text-occupation-${idx}`}>
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-medium">{occ.nameJa}</span>
-                            <Badge variant="secondary" className="text-xs">{occ.name}</Badge>
+                        <Link
+                          key={idx}
+                          href={`/occupation/${encodeURIComponent(occ.nameJa)}/${encodeURIComponent(occ.name)}`}
+                        >
+                          <div className="border-l-2 border-primary/30 pl-4 hover-elevate cursor-pointer rounded-r-md p-2 -ml-0" data-testid={`link-occupation-${idx}`}>
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="font-medium">{occ.nameJa}</span>
+                              <Badge variant="secondary" className="text-xs">{occ.name}</Badge>
+                            </div>
+                            <p className="text-sm text-muted-foreground mt-1">{occ.description}</p>
+                            <p className="text-xs text-muted-foreground mt-1">{occ.relevance}</p>
                           </div>
-                          <p className="text-sm text-muted-foreground mt-1">{occ.description}</p>
-                          <p className="text-xs text-muted-foreground mt-1">{occ.relevance}</p>
-                        </div>
+                        </Link>
                       ))}
                     </div>
                   </Card>

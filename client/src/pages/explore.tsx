@@ -6,9 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { posterUrl } from "@/lib/tmdb";
 import { motion } from "framer-motion";
-import { Search, Film, Star, BookOpen } from "lucide-react";
+import { Search, Film, Star, BookOpen, User } from "lucide-react";
 
-type Tab = "movies" | "books";
+type Tab = "movies" | "books" | "people";
 
 export default function Explore() {
   const [tab, setTab] = useState<Tab>("movies");
@@ -45,6 +45,21 @@ export default function Explore() {
     enabled: tab === "books" && !!activeSearch,
   });
 
+  const { data: curatedPeople, isLoading: curatedPeopleLoading } = useQuery<any>({
+    queryKey: ["/api/people/curated"],
+    enabled: tab === "people",
+  });
+
+  const { data: peopleSearchResults, isLoading: peopleSearchLoading } = useQuery<any>({
+    queryKey: ["/api/people/search", activeSearch],
+    queryFn: async () => {
+      const res = await fetch(`/api/people/search?q=${encodeURIComponent(activeSearch)}`);
+      if (!res.ok) throw new Error("Search failed");
+      return res.json();
+    },
+    enabled: tab === "people" && !!activeSearch,
+  });
+
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     setActiveSearch(searchQuery.trim());
@@ -64,9 +79,26 @@ export default function Explore() {
     ? bookSearchResults?.items || []
     : curatedBooks?.items || [];
 
+  const people = activeSearch
+    ? peopleSearchResults?.results || []
+    : curatedPeople?.results || [];
+
   const isMoviesLoading = activeSearch ? searchLoading : trendingLoading;
   const isBooksLoading = activeSearch ? bookSearchLoading : curatedBooksLoading;
-  const isLoading = tab === "movies" ? isMoviesLoading : isBooksLoading;
+  const isPeopleLoading = activeSearch ? peopleSearchLoading : curatedPeopleLoading;
+  const isLoading = tab === "movies" ? isMoviesLoading : tab === "books" ? isBooksLoading : isPeopleLoading;
+
+  const searchPlaceholders: Record<Tab, string> = {
+    movies: "映画を検索...",
+    books: "書籍を検索...",
+    people: "人物を検索...",
+  };
+
+  const sectionTitles: Record<Tab, string> = {
+    movies: "今週のトレンド",
+    books: "キャリアに効くおすすめ書籍",
+    people: "キャリアに学べる人物",
+  };
 
   return (
     <div className="p-6">
@@ -75,7 +107,7 @@ export default function Explore() {
           <div className="flex-1 min-w-0">
             <h1 className="font-serif text-2xl font-bold" data-testid="text-page-title">物語を探索する</h1>
             <p className="text-sm text-muted-foreground mt-1">
-              気になる作品をクリックして、キャリアパスを発見しましょう
+              気になる作品や人物をクリックして、キャリアパスを発見しましょう
             </p>
           </div>
         </div>
@@ -100,13 +132,22 @@ export default function Explore() {
               <BookOpen className="w-4 h-4 mr-2" />
               書籍
             </Button>
+            <Button
+              variant={tab === "people" ? "default" : "ghost"}
+              size="sm"
+              onClick={() => handleTabChange("people")}
+              data-testid="button-tab-people"
+            >
+              <User className="w-4 h-4 mr-2" />
+              人物
+            </Button>
           </div>
           <form onSubmit={handleSearch} className="flex gap-2 flex-1 sm:flex-initial sm:w-72">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
                 type="search"
-                placeholder={tab === "movies" ? "映画を検索..." : "書籍を検索..."}
+                placeholder={searchPlaceholders[tab]}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-10"
@@ -121,9 +162,7 @@ export default function Explore() {
           <h2 className="text-lg font-semibold" data-testid="text-section-title">
             {activeSearch
               ? `「${activeSearch}」の検索結果`
-              : tab === "movies"
-                ? "今週のトレンド"
-                : "キャリアに効くおすすめ書籍"
+              : sectionTitles[tab]
             }
           </h2>
         </div>
@@ -187,7 +226,7 @@ export default function Explore() {
               ))}
             </div>
           )
-        ) : (
+        ) : tab === "books" ? (
           books.length === 0 ? (
             <div className="text-center py-20" data-testid="text-no-results">
               <BookOpen className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
@@ -230,6 +269,47 @@ export default function Explore() {
                   </motion.div>
                 );
               })}
+            </div>
+          )
+        ) : (
+          people.length === 0 ? (
+            <div className="text-center py-20" data-testid="text-no-results">
+              <User className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+              <p className="text-muted-foreground">結果が見つかりませんでした。別のキーワードで検索してみてください。</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+              {people.map((person: any, i: number) => (
+                <motion.div
+                  key={person.id}
+                  initial={{ opacity: 0, y: 15 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: i * 0.04 }}
+                >
+                  <Link href={`/person/${person.id}`}>
+                    <div className="group cursor-pointer" data-testid={`card-person-${person.id}`}>
+                      <div className="aspect-[2/3] rounded-md overflow-hidden mb-2 bg-muted">
+                        {person.thumbnail ? (
+                          <img
+                            src={person.thumbnail}
+                            alt={person.title}
+                            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                            loading="lazy"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center">
+                            <User className="w-8 h-8 text-muted-foreground" />
+                          </div>
+                        )}
+                      </div>
+                      <h3 className="text-sm font-medium line-clamp-2" data-testid={`text-person-title-${person.id}`}>{person.title}</h3>
+                      <p className="text-xs text-muted-foreground line-clamp-2 mt-1">
+                        {person.description || person.snippet || ""}
+                      </p>
+                    </div>
+                  </Link>
+                </motion.div>
+              ))}
             </div>
           )
         )}
