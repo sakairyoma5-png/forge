@@ -4,18 +4,21 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { posterUrl, backdropUrl } from "@/lib/tmdb";
+import { useAuth } from "@/hooks/use-auth";
 import { motion } from "framer-motion";
-import { ArrowRight, Sparkles, Building2, BookOpen, Compass, TrendingUp, Film, Sun, Moon } from "lucide-react";
+import { ArrowRight, Sparkles, Building2, BookOpen, Compass, TrendingUp, Film, Sun, Moon, LogIn } from "lucide-react";
 import { useTheme } from "@/components/theme-provider";
 
 export default function Landing() {
   const { theme, toggleTheme } = useTheme();
-  const { data: trending } = useQuery<any>({
-    queryKey: ["/api/tmdb/trending"],
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
+
+  const { data: curated } = useQuery<any>({
+    queryKey: ["/api/tmdb/curated"],
   });
 
-  const movies = trending?.results?.slice(0, 6) || [];
-  const heroMovie = trending?.results?.[0];
+  const movies = curated?.results?.slice(0, 6) || [];
+  const heroMovie = curated?.results?.[0];
 
   return (
     <div className="min-h-screen">
@@ -30,10 +33,18 @@ export default function Landing() {
         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-black/40" />
         <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-transparent to-transparent" />
 
-        <div className="absolute top-4 right-4 z-20">
+        <div className="absolute top-4 right-4 z-20 flex items-center gap-2">
           <Button variant="ghost" size="icon" onClick={toggleTheme} className="text-white" data-testid="button-landing-theme-toggle">
             {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </Button>
+          {!authLoading && !isAuthenticated && (
+            <a href="/api/login">
+              <Button variant="outline" className="text-white backdrop-blur-sm bg-white/10 border-white/20" data-testid="button-landing-login">
+                <LogIn className="w-4 h-4 mr-2" />
+                ログイン
+              </Button>
+            </a>
+          )}
         </div>
 
         <div className="relative z-10 max-w-7xl mx-auto px-6 w-full">
@@ -109,8 +120,8 @@ export default function Landing() {
           <div className="mb-20">
             <div className="flex items-center justify-between gap-4 mb-8 flex-wrap">
               <div>
-                <h2 className="font-serif text-3xl font-bold mb-2">今週のトレンド</h2>
-                <p className="text-muted-foreground">今週の人気作品からキャリアのヒントを発見しよう</p>
+                <h2 className="font-serif text-3xl font-bold mb-2">キャリアに効く映画</h2>
+                <p className="text-muted-foreground">ビジネス・キャリアのヒントが詰まった厳選作品</p>
               </div>
               <Link href="/explore">
                 <Button variant="outline" data-testid="button-view-all">

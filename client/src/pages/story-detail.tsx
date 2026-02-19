@@ -8,7 +8,7 @@ import { posterUrl, backdropUrl } from "@/lib/tmdb";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/use-auth";
 import { motion } from "framer-motion";
-import { Sparkles, Star, Clock, BookOpen, Loader2, LogIn } from "lucide-react";
+import { Sparkles, Star, Clock, BookOpen, Loader2, LogIn, Briefcase } from "lucide-react";
 
 export default function StoryDetail() {
   const [, params] = useRoute("/story/:tmdbId");
@@ -156,6 +156,26 @@ export default function StoryDetail() {
                     </div>
                   )}
                 </Card>
+                {analysis.occupations?.length > 0 && (
+                  <Card className="p-6" data-testid="card-occupations">
+                    <div className="flex items-center gap-2 mb-4">
+                      <Briefcase className="w-5 h-5 text-primary" />
+                      <h2 className="font-semibold text-lg">登場する職業</h2>
+                    </div>
+                    <div className="space-y-4">
+                      {analysis.occupations.map((occ: any, idx: number) => (
+                        <div key={idx} className="border-l-2 border-primary/30 pl-4" data-testid={`text-occupation-${idx}`}>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="font-medium">{occ.nameJa}</span>
+                            <Badge variant="secondary" className="text-xs">{occ.name}</Badge>
+                          </div>
+                          <p className="text-sm text-muted-foreground mt-1">{occ.description}</p>
+                          <p className="text-xs text-muted-foreground mt-1">{occ.relevance}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </Card>
+                )}
               </motion.div>
             ) : isAuthenticated ? (
               <Card className="p-6 text-center" data-testid="card-analyze-cta">
